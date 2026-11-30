@@ -613,3 +613,67 @@ button {
     padding: 18px;
   }
 }
+
+
+/* Create Property Form Improvements */
+
+.property-form input:not([type="checkbox"]):focus,
+.property-form textarea:focus,
+.property-form select:focus {
+  outline: none;
+  border-color: #256b50;
+  box-shadow: 0 0 0 3px rgba(37, 107, 80, 0.12);
+}
+
+.property-form small {
+  color: #777;
+  font-size: 0.85rem;
+}
+
+.property-form .checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.property-form input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #256b50;
+}
+
+.property-form-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.property-form-actions button {
+  flex: 1;
+}
+
+.property-form-actions .cancel-button {
+  border: 1px solid #ddd;
+  background: white;
+  color: #333;
+}
+
+.property-form-actions .cancel-button:hover {
+  background: #f3f3f3;
+}
+
+.property-form-actions button:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+@media (max-width: 480px) {
+  .property-form-actions {
+    flex-direction: column;
+  }
+}
+.property-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

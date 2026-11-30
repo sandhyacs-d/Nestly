@@ -6,24 +6,25 @@ import {
   updateProperty
 } from '../propertyService'
 
+const initialFormData = {
+  title: '',
+  description: '',
+  propertyType: '',
+  price: '',
+  location: '',
+  bedrooms: '',
+  bathrooms: '',
+  kitchen: false,
+  furnished: false,
+  amenities: '',
+  images: '',
+}
+
 function EditProperty() {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  const [formData, setFormData] = useState({
-    title: '',
-    description: '',
-    propertyType: '',
-    price: '',
-    location: '',
-    bedrooms: '',
-    bathrooms: '',
-    kitchen: false,
-    furnished: false,
-    amenities: '',
-    images: '',
-  })
-
+  const [formData, setFormData] = useState(initialFormData)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -74,25 +75,72 @@ function EditProperty() {
   const handleSubmit = async (e) => {
     e.preventDefault()
 
-    setSaving(true)
+    if (saving) return
+
     setError('')
+
+    const price = Number(formData.price)
+    const bedrooms = Number(formData.bedrooms)
+    const bathrooms = Number(formData.bathrooms)
+
+    if (!Number.isFinite(price) || price <= 0 || price > 10000000) {
+      setError('Enter a valid monthly rent.')
+      return
+    }
+
+    if (
+      !Number.isInteger(bedrooms) || bedrooms < 1 ||
+      !Number.isInteger(bathrooms) || bathrooms < 1
+    ) {
+      setError('Bedrooms and bathrooms must be whole numbers of at least 1.')
+      return
+    }
+
+    if (
+      !formData.title.trim() ||
+      !formData.description.trim() ||
+      !formData.location.trim()
+    ) {
+      setError('Please complete all required text fields.')
+      return
+    }
+
+    const images = formData.images
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean)
+
+    const validImages = images.every((image) => {
+      try {
+        const url = new URL(image)
+        return url.protocol === 'http:' || url.protocol === 'https:'
+      } catch {
+        return false
+      }
+    })
+
+    if (!validImages) {
+      setError('Please enter valid HTTP or HTTPS image URLs.')
+      return
+    }
 
     const propertyData = {
       ...formData,
-      price: Number(formData.price),
-      bedrooms: Number(formData.bedrooms),
-      bathrooms: Number(formData.bathrooms),
+      title: formData.title.trim(),
+      description: formData.description.trim(),
+      location: formData.location.trim(),
+      price,
+      bedrooms,
+      bathrooms,
       amenities: formData.amenities
         .split(',')
         .map((item) => item.trim())
         .filter(Boolean),
-      images: formData.images
-        .split(',')
-        .map((item) => item.trim())
-        .filter(Boolean),
+      images,
     }
 
     try {
+      setSaving(true)
       await updateProperty(id, propertyData)
       navigate(`/properties/${id}`)
     } catch (err) {
@@ -110,7 +158,14 @@ function EditProperty() {
   }
 
   if (error && !formData.title) {
-    return <p className="error-message">{error}</p>
+    return (
+      <main className="create-property-page">
+        <p className="error-message" role="alert">{error}</p>
+        <button type="button" onClick={() => navigate('/dashboard')}>
+          Back to dashboard
+        </button>
+      </main>
+    )
   }
 
   return (
@@ -217,7 +272,7 @@ function EditProperty() {
         <section>
           <h2>Features</h2>
 
-          <label>
+          <label className="checkbox-label">
             <input
               type="checkbox"
               name="kitchen"
@@ -227,7 +282,7 @@ function EditProperty() {
             Kitchen available
           </label>
 
-          <label>
+          <label className="checkbox-label">
             <input
               type="checkbox"
               name="furnished"
@@ -257,11 +312,24 @@ function EditProperty() {
           />
         </section>
 
-        {error && <p className="error-message">{error}</p>}
+        {error && (
+          <p className="error-message" role="alert">{error}</p>
+        )}
 
-        <button type="submit" disabled={saving}>
-          {saving ? 'Saving changes...' : 'Save changes'}
-        </button>
+        <div className="property-form-actions">
+          <button
+            type="button"
+            className="cancel-button"
+            onClick={() => navigate(`/properties/${id}`)}
+            disabled={saving}
+          >
+            Cancel
+          </button>
+
+          <button type="submit" disabled={saving}>
+            {saving ? 'Saving changes...' : 'Save changes'}
+          </button>
+        </div>
       </form>
     </main>
   )
