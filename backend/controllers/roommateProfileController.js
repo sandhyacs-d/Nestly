@@ -250,3 +250,22 @@ export const discoverRoommates = asyncHandler(async (req, res) => {
         data: { profiles }
     });
 });
+
+export const getMyRoommateProfile = asyncHandler(async (req, res) => {
+    if (req.user.role !== "renter") {
+        throw new AppError("Only renters can access roommate profiles", 403);
+    }
+
+    const profile = await RoommateProfile.findOne({
+        user: req.user._id
+    });
+
+    if (!profile) {
+        throw new AppError("Roommate profile not found", 404);
+    }
+
+    return res.status(200).json({
+        success: true,
+        data: { profile }
+    });
+});

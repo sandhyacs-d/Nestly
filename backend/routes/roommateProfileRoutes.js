@@ -3,7 +3,8 @@ import express from "express";
 import {
     createRoommateProfile,
     updateRoommateProfile,
-    discoverRoommates
+    discoverRoommates,
+    getMyRoommateProfile
 } from "../controllers/roommateProfileController.js";
 import { authMiddleware } from "../middleware/protect.js";
 
@@ -134,6 +135,30 @@ router.post("/", authMiddleware, createRoommateProfile);
  */
 
 router.patch("/", authMiddleware, updateRoommateProfile);
+
+/**
+ * @swagger
+ * /api/roommate-profiles/me:
+ *   get:
+ *     summary: Get my roommate profile
+ *     description: Retrieves the authenticated renter's own roommate profile.
+ *     tags:
+ *       - Roommate Profiles
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Roommate profile retrieved successfully
+ *       401:
+ *         description: Authentication required
+ *       403:
+ *         description: Only renters can access roommate profiles
+ *       404:
+ *         description: Roommate profile not found
+ *       500:
+ *         description: Internal server error
+ */
+router.get("/me", authMiddleware, getMyRoommateProfile);
 
 
 /**
