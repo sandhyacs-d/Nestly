@@ -9,6 +9,8 @@ import CreateProperty from '../features/properties/pages/CreateProperty'
 import OwnerDashboard from '../features/properties/pages/ownerDashboard.jsx'
 import EditProperty from '../features/properties/pages/EditProperty'
 import Favorites from '../features/properties/pages/Favorites'
+import MyRoommateProfile from '../features/roommates/pages/MyRoommateProfile'
+import DiscoverRoommate from '../features/roommates/pages/DiscoverRoommate'
 
 function AppRouter() {
   return (
@@ -71,6 +73,25 @@ function AppRouter() {
           </ProtectedRoute>
         }
       />
+
+      <Route
+        path="/roommate-profile"
+        element={
+          <ProtectedRoute allowedRoles={['renter']}>
+            <MyRoommateProfile />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/discover-roommates"
+        element={
+          <ProtectedRoute allowedRoles={['renter']}>
+            <DiscoverRoommate />
+          </ProtectedRoute>
+        }
+      />
+
     </Routes>
   )
 }

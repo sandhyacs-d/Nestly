@@ -1,0 +1,230 @@
+
+import { useEffect, useState } from 'react'
+import { discoverRoommates } from '../RoommateService.js'
+import RoommateCard from '../components/RoommateCard.jsx'
+import './DiscoverRoommates.css'
+
+function DiscoverRoommate() {
+  const [profiles, setProfiles] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [pagination, setPagination] = useState({
+    page: 1,
+    totalPages: 1,
+    total: 0,
+  })
+
+  const [filters, setFilters] = useState({
+    location: '',
+    budgetMin: '',
+    budgetMax: '',
+    lifestyle: '',
+  })
+
+  const [appliedFilters, setAppliedFilters] = useState(filters)
+
+  useEffect(() => {
+    const fetchRoommates = async () => {
+      try {
+        setLoading(true)
+        setError('')
+
+        const params = {
+          page: pagination.page,
+          limit: 10,
+        }
+
+        Object.entries(appliedFilters).forEach(([key, value]) => {
+          if (value !== '') {
+            params[key] = value
+          }
+        })
+
+        const data = await discoverRoommates(params)
+
+        setProfiles(data.data?.profiles || data.results || [])
+        setPagination((previous) => ({
+          ...previous,
+          total: data.total || 0,
+          totalPages: data.pagination?.totalPages || 1,
+        }))
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+            'Failed to discover roommate profiles.'
+        )
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchRoommates()
+  }, [pagination.page, appliedFilters])
+
+  const handleFilterChange = (e) => {
+    const { name, value } = e.target
+
+    setFilters((previous) => ({
+      ...previous,
+      [name]: value,
+    }))
+  }
+
+  const handleSearch = (e) => {
+    e.preventDefault()
+
+    const min = filters.budgetMin
+    const max = filters.budgetMax
+
+    if (
+      (min !== '' && Number(min) < 0) ||
+      (max !== '' && Number(max) < 0) ||
+      (min !== '' && max !== '' && Number(max) < Number(min))
+    ) {
+      setError('Please enter a valid budget range.')
+      return
+    }
+
+    setError('')
+    setPagination((previous) => ({ ...previous, page: 1 }))
+    setAppliedFilters({ ...filters })
+  }
+
+  const handleClearFilters = () => {
+    const emptyFilters = {
+      location: '',
+      budgetMin: '',
+      budgetMax: '',
+      lifestyle: '',
+    }
+
+    setFilters(emptyFilters)
+    setAppliedFilters(emptyFilters)
+    setPagination((previous) => ({ ...previous, page: 1 }))
+    setError('')
+  }
+
+  const changePage = (newPage) => {
+    setPagination((previous) => ({
+      ...previous,
+      page: newPage,
+    }))
+  }
+
+  return (
+    <main className="discover-roommates-page">
+      <header className="discover-roommates-header">
+        <h1>Discover Roommates</h1>
+        <p>Find people who match your location, budget, and lifestyle.</p>
+      </header>
+
+      <form className="roommate-filters" onSubmit={handleSearch}>
+        <div className="filter-field">
+          <label htmlFor="location">Preferred location</label>
+          <input
+            id="location"
+            name="location"
+            type="text"
+            value={filters.location}
+            onChange={handleFilterChange}
+            placeholder="e.g. Biratnagar"
+          />
+        </div>
+
+        <div className="filter-field">
+          <label htmlFor="budgetMin">Minimum budget (Rs.)</label>
+          <input
+            id="budgetMin"
+            name="budgetMin"
+            type="number"
+            min="0"
+            value={filters.budgetMin}
+            onChange={handleFilterChange}
+            placeholder="Minimum"
+          />
+        </div>
+
+        <div className="filter-field">
+          <label htmlFor="budgetMax">Maximum budget (Rs.)</label>
+          <input
+            id="budgetMax"
+            name="budgetMax"
+            type="number"
+            min="0"
+            value={filters.budgetMax}
+            onChange={handleFilterChange}
+            placeholder="Maximum"
+          />
+        </div>
+
+        <div className="filter-field">
+          <label htmlFor="lifestyle">Lifestyle preference</label>
+          <input
+            id="lifestyle"
+            name="lifestyle"
+            type="text"
+            value={filters.lifestyle}
+            onChange={handleFilterChange}
+            placeholder="e.g. Quiet"
+          />
+        </div>
+
+        <div className="filter-actions">
+          <button type="submit">Search</button>
+          <button type="button" onClick={handleClearFilters}>
+            Clear
+          </button>
+        </div>
+      </form>
+
+      {error && <p className="error-message" role="alert">{error}</p>}
+
+      {loading ? (
+        <p>Finding roommates...</p>
+      ) : profiles.length === 0 ? (
+        <section className="roommate-empty-state">
+          <h2>No roommate profiles found</h2>
+          <p>Try changing your filters or check back later.</p>
+        </section>
+      ) : (
+        <>
+          <p className="roommate-results-count">
+            {pagination.total} roommate profile(s) found
+          </p>
+
+          <section className="roommate-results">
+            {profiles.map((profile) => (
+              <RoommateCard key={profile._id} profile={profile} />
+            ))}
+          </section>
+
+          {pagination.totalPages > 1 && (
+            <nav className="roommate-pagination" aria-label="Roommate results pages">
+              <button
+                type="button"
+                disabled={pagination.page <= 1}
+                onClick={() => changePage(pagination.page - 1)}
+              >
+                Previous
+              </button>
+
+              <span>
+                Page {pagination.page} of {pagination.totalPages}
+              </span>
+
+              <button
+                type="button"
+                disabled={pagination.page >= pagination.totalPages}
+                onClick={() => changePage(pagination.page + 1)}
+              >
+                Next
+              </button>
+            </nav>
+          )}
+        </>
+      )}
+    </main>
+  )
+}
+
+export default DiscoverRoommate
