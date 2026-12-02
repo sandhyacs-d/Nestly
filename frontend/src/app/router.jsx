@@ -11,6 +11,7 @@ import EditProperty from '../features/properties/pages/EditProperty'
 import Favorites from '../features/properties/pages/Favorites'
 import MyRoommateProfile from '../features/roommates/pages/MyRoommateProfile'
 import DiscoverRoommate from '../features/roommates/pages/DiscoverRoommate'
+import ReceivedRoommateRequests from '../features/roommates/pages/ReceivedRoommateRequests'
 
 function AppRouter() {
   return (
@@ -88,6 +89,15 @@ function AppRouter() {
         element={
           <ProtectedRoute allowedRoles={['renter']}>
             <DiscoverRoommate />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/roommate-requests"
+        element={
+          <ProtectedRoute allowedRoles={['renter']}>
+            <ReceivedRoommateRequests />
           </ProtectedRoute>
         }
       />
