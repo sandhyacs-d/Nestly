@@ -1,10 +1,50 @@
 import express from "express";
 
-import { getMessages, getOrCreateConversation, sendMessage } from "../controllers/conversationController.js";
+import { getMessages, getOrCreateConversation, sendMessage, getConversations } from "../controllers/conversationController.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { authMiddleware } from "../middleware/protect.js";
 
 const router = express.Router();
+
+/**
+ * @swagger
+ * /api/conversations:
+ *   get:
+ *     summary: Get all conversations
+ *     description: Retrieves all conversations involving the authenticated user, with participant details and related roommate request information.
+ *     tags:
+ *       - Conversations
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Conversations retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 results:
+ *                   type: integer
+ *                   example: 2
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     conversations:
+ *                       type: array
+ *                       items:
+ *                         type: object
+ *                         description: Conversation with populated participant names and roommate request details
+ *       401:
+ *         description: Authentication required
+ *       500:
+ *         description: Internal server error
+ */
+
+router.get("/", authMiddleware, asyncHandler(getConversations));
 
 
 /**

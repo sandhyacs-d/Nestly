@@ -158,6 +158,21 @@ export async function getMessages(req, res) {
     });
 }
 
+export async function getConversations(req, res) {
+    const conversations = await Conversation.find({
+        participants: req.user._id
+    })
+        .populate("participants", "name")
+        .populate("roommateRequest", "sender recipient status createdAt")
+        .sort({ updatedAt: -1 });
+
+    return res.status(200).json({
+        success: true,
+        results: conversations.length,
+        data: { conversations }
+    });
+}
+
 
 
 
