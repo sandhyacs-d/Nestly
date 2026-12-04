@@ -12,6 +12,8 @@ import Favorites from '../features/properties/pages/Favorites'
 import MyRoommateProfile from '../features/roommates/pages/MyRoommateProfile'
 import DiscoverRoommate from '../features/roommates/pages/DiscoverRoommate'
 import ReceivedRoommateRequests from '../features/roommates/pages/ReceivedRoommateRequests'
+import Inbox from '../features/messaging/pages/Inbox'
+import Conversation from '../features/messaging/pages/Conversation'
 
 function AppRouter() {
   return (
@@ -102,6 +104,23 @@ function AppRouter() {
         }
       />
 
+      <Route
+        path="/messages"
+        element={
+          <ProtectedRoute>
+            <Inbox />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/messages/:conversationId"
+        element={
+          <ProtectedRoute>
+            <Conversation />
+          </ProtectedRoute>
+        }
+      />
     </Routes>
   )
 }
