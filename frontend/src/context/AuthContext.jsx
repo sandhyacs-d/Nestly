@@ -1,5 +1,10 @@
-import { createContext, useContext, useState } from 'react'
+
+import { createContext, useContext, useState, useEffect } from 'react'
 import { loginUser } from '../features/auth/authService'
+import {
+  connectSocket,
+  disconnectSocket
+} from '../services/socket'
 
 const AuthContext = createContext(null)
 
@@ -17,6 +22,18 @@ export function AuthProvider({ children }) {
   const [token, setToken] = useState(
     () => localStorage.getItem('nestly_token')
   )
+
+  useEffect(() => {
+    if (token) {
+      connectSocket(token)
+    } else {
+      disconnectSocket()
+    }
+
+    return () => {
+      disconnectSocket()
+    }
+  }, [token])
 
   const login = async (credentials) => {
     const data = await loginUser(credentials)
@@ -36,6 +53,8 @@ export function AuthProvider({ children }) {
 
     setToken(null)
     setUser(null)
+
+    disconnectSocket()
   }
 
   return (

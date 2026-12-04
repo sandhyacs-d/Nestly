@@ -1,9 +1,9 @@
 
-
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { getMessages, sendMessage } from '../messagingService'
 import { useAuth } from '../../../context/AuthContext'
+import { getSocket } from '../../../services/socket'
 
 function Conversation() {
   const { conversationId } = useParams()
@@ -13,6 +13,7 @@ function Conversation() {
   const [content, setContent] = useState('')
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
+  const [joined, setJoined] = useState(false)
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -36,23 +37,78 @@ function Conversation() {
     fetchMessages()
   }, [conversationId])
 
+  useEffect(() => {
+    const socket = getSocket()
+
+    if (!socket) {
+      setError('Socket connection is unavailable. Please log in again.')
+      return
+    }
+
+    setJoined(false)
+
+    const joinConversation = () => {
+      socket.emit('conversation:join', conversationId)
+    }
+
+    const handleJoined = (data) => {
+      if (data.conversationId === conversationId) {
+        setJoined(true)
+      }
+    }
+
+    const handleNewMessage = ({ message }) => {
+      const messageConversationId =
+        typeof message.conversation === 'string'
+          ? message.conversation
+          : message.conversation?._id
+
+      if (messageConversationId !== conversationId) return
+
+      setMessages((previousMessages) => {
+        const alreadyExists = previousMessages.some(
+          (item) => item._id === message._id
+        )
+
+        return alreadyExists
+          ? previousMessages
+          : [...previousMessages, message]
+      })
+    }
+
+    const handleConversationError = (data) => {
+      setError(data.message || 'Unable to join conversation.')
+    }
+
+    socket.on('connect', joinConversation)
+    socket.on('conversation:joined', handleJoined)
+    socket.on('message:new', handleNewMessage)
+    socket.on('conversation:error', handleConversationError)
+
+    if (socket.connected) {
+      joinConversation()
+    }
+
+    return () => {
+      socket.off('connect', joinConversation)
+      socket.off('conversation:joined', handleJoined)
+      socket.off('message:new', handleNewMessage)
+      socket.off('conversation:error', handleConversationError)
+    }
+  }, [conversationId])
+
   const handleSendMessage = async (e) => {
     e.preventDefault()
 
     const trimmedContent = content.trim()
 
-    if (!trimmedContent || sending) return
+    if (!trimmedContent || sending || !joined) return
 
     try {
       setSending(true)
       setError('')
 
-      const data = await sendMessage(conversationId, trimmedContent)
-
-      setMessages((previousMessages) => [
-        ...previousMessages,
-        data.data.message
-      ])
+      await sendMessage(conversationId, trimmedContent)
 
       setContent('')
     } catch (err) {
@@ -102,6 +158,10 @@ function Conversation() {
 
       {error && <p>{error}</p>}
 
+      {!joined && (
+        <p>Connecting to conversation...</p>
+      )}
+
       <form onSubmit={handleSendMessage}>
         <input
           type="text"
@@ -109,9 +169,13 @@ function Conversation() {
           onChange={(e) => setContent(e.target.value)}
           placeholder="Type a message..."
           maxLength={2000}
+          disabled={!joined || sending}
         />
 
-        <button type="submit" disabled={sending || !content.trim()}>
+        <button
+          type="submit"
+          disabled={sending || !joined || !content.trim()}
+        >
           {sending ? 'Sending...' : 'Send'}
         </button>
       </form>
