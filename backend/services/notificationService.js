@@ -1,5 +1,6 @@
 
 import Notification from "../models/notification.js";
+import { getIO } from "../socket/io.js";
 
 export async function createNotification({
     recipient,
@@ -20,13 +21,24 @@ export async function createNotification({
         ...(relatedEnquiry && { relatedEnquiry })
     });
 
+    try {
+        const io = getIO();
+
+        io.to(`user:${recipient.toString()}`).emit("notification:new", {
+            notification
+        });
+    } catch (error) {
+        console.error("Failed to emit real-time notification:", error);
+    }
+
     return notification;
 }
 
 export async function createNotificationSafely(notificationData) {
     try {
-        await createNotification(notificationData);
+        return await createNotification(notificationData);
     } catch (error) {
         console.error("Failed to create notification:", error);
+        return null;
     }
 }
