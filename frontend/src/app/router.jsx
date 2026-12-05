@@ -14,6 +14,7 @@ import DiscoverRoommate from '../features/roommates/pages/DiscoverRoommate'
 import ReceivedRoommateRequests from '../features/roommates/pages/ReceivedRoommateRequests'
 import Inbox from '../features/messaging/pages/Inbox'
 import Conversation from '../features/messaging/pages/Conversation'
+import Notifications from '../features/notifications/pages/Notifications'
 
 function AppRouter() {
   return (
@@ -121,6 +122,16 @@ function AppRouter() {
           </ProtectedRoute>
         }
       />
+
+      <Route
+        path="/notifications"
+        element={
+          <ProtectedRoute>
+            <Notifications />
+          </ProtectedRoute>
+        }
+      />
+      
     </Routes>
   )
 }
