@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
   getAllUsers,
   updateUserRole,
@@ -163,6 +164,12 @@ function AdminUsers() {
               <article key={targetUser._id}>
                 <h3>{targetUser.name}</h3>
 
+                <p>
+                  <Link to={`/admin/users/${targetUser._id}`}>
+                    View Details
+                  </Link>
+                </p>
+
                 <p>Email: {targetUser.email}</p>
                 <p>Role: {targetUser.role}</p>
 
@@ -241,7 +248,9 @@ function AdminUsers() {
         <nav aria-label="User pagination">
           <button
             type="button"
-            onClick={() => setPage((previousPage) => previousPage - 1)}
+            onClick={() =>
+              setPage((previousPage) => previousPage - 1)
+            }
             disabled={page <= 1}
           >
             Previous
@@ -253,7 +262,9 @@ function AdminUsers() {
 
           <button
             type="button"
-            onClick={() => setPage((previousPage) => previousPage + 1)}
+            onClick={() =>
+              setPage((previousPage) => previousPage + 1)
+            }
             disabled={page >= pagination.totalPages}
           >
             Next

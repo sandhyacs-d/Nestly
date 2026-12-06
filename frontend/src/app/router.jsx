@@ -16,6 +16,7 @@ import Inbox from '../features/messaging/pages/Inbox'
 import Conversation from '../features/messaging/pages/Conversation'
 import Notifications from '../features/notifications/pages/Notifications'
 import AdminUsers from '../features/admin/pages/AdminUsers'
+import AdminUserDetails from '../features/admin/pages/AdminUserDetails'
 
 function AppRouter() {
   return (
@@ -138,6 +139,15 @@ function AppRouter() {
         element={
           <ProtectedRoute allowedRoles={['admin']}>
             <AdminUsers />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/admin/users/:id"
+        element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <AdminUserDetails />
           </ProtectedRoute>
         }
       />
