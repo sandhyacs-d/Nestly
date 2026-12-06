@@ -2,7 +2,8 @@
 import express from "express";
 import {
     getNotifications,
-    markNotificationAsRead
+    markNotificationAsRead,
+    getUnreadNotificationCount
 } from "../controllers/notificationController.js";
 import { authMiddleware } from "../middleware/protect.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
@@ -28,6 +29,30 @@ const router = express.Router();
  *         description: Internal server error
  */
 router.get("/", authMiddleware, asyncHandler(getNotifications));
+
+/**
+ * @swagger
+ * /api/notifications/unread-count:
+ *   get:
+ *     summary: Get unread notification count
+ *     description: Retrieves the total number of unread notifications belonging to the authenticated user.
+ *     tags:
+ *       - Notifications
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Unread notification count retrieved successfully
+ *       401:
+ *         description: Authentication required
+ *       500:
+ *         description: Internal server error
+ */
+router.get(
+    "/unread-count",
+    authMiddleware,
+    asyncHandler(getUnreadNotificationCount)
+);
 
 /**
  * @swagger

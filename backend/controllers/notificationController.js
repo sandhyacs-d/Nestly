@@ -85,3 +85,17 @@ export async function markNotificationAsRead(req, res) {
 };
 
 
+export async function getUnreadNotificationCount(req, res) {
+    const count = await Notification.countDocuments({
+        recipient: req.user._id,
+        isRead: false
+    });
+
+    return res.status(200).json({
+        success: true,
+        data: { unreadCount: count }
+    });
+}
+
+
+

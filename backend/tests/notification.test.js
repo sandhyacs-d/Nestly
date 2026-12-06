@@ -251,3 +251,66 @@ test("Notifications populate related user and property", async () => {
     assert.equal(populatedNotification.relatedUser.name, anotherUser.name);
     assert.equal(populatedNotification.relatedProperty.title, property.title);
 });
+
+
+test("Authenticated user can retrieve their unread notification count", async () => {
+    const response = await request(app)
+        .get("/api/notifications/unread-count")
+        .set("Authorization", `Bearer ${recipientToken}`);
+
+    assert.equal(response.status, 200);
+    assert.equal(response.body.success, true);
+    assert.equal(response.body.data.unreadCount, 1);
+});
+
+test("Unread count excludes notifications already marked as read", async () => {
+    await createTestNotification(recipient._id, {
+        message: "Read notification",
+        isRead: true
+    });
+
+    await createTestNotification(recipient._id, {
+        message: "Another unread notification"
+    });
+
+    const response = await request(app)
+        .get("/api/notifications/unread-count")
+        .set("Authorization", `Bearer ${recipientToken}`);
+
+    assert.equal(response.status, 200);
+    assert.equal(response.body.data.unreadCount, 2);
+});
+
+test("Unread count only includes notifications belonging to the authenticated user", async () => {
+    await createTestNotification(anotherUser._id, {
+        message: "Another user's notification"
+    });
+
+    const response = await request(app)
+        .get("/api/notifications/unread-count")
+        .set("Authorization", `Bearer ${recipientToken}`);
+
+    assert.equal(response.status, 200);
+    assert.equal(response.body.data.unreadCount, 1);
+});
+
+test("User without unread notifications receives a count of zero", async () => {
+    await Notification.deleteMany({
+        recipient: recipient._id
+    });
+
+    const response = await request(app)
+        .get("/api/notifications/unread-count")
+        .set("Authorization", `Bearer ${recipientToken}`);
+
+    assert.equal(response.status, 200);
+    assert.equal(response.body.data.unreadCount, 0);
+});
+
+test("Unauthenticated user cannot retrieve unread notification count", async () => {
+    const response = await request(app)
+        .get("/api/notifications/unread-count");
+
+    assert.equal(response.status, 401);
+});
+
