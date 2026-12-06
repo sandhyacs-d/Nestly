@@ -6,7 +6,7 @@ import {
   useState
 } from 'react'
 import { useAuth } from './AuthContext'
-import { getNotifications } from '../features/notifications/notificationService'
+import { getUnreadNotificationCount } from '../features/notifications/notificationService'
 import { getSocket } from '../services/socket'
 
 const NotificationContext = createContext(null)
@@ -23,13 +23,8 @@ export function NotificationProvider({ children }) {
 
     const fetchUnreadCount = async () => {
       try {
-        const data = await getNotifications(1, 50)
-
-        const count = data.data.notifications.filter(
-          (notification) => !notification.isRead
-        ).length
-
-        setUnreadCount(count)
+        const data = await getUnreadNotificationCount()
+        setUnreadCount(data.data.unreadCount)
       } catch (error) {
         console.error('Failed to fetch unread notifications:', error)
       }

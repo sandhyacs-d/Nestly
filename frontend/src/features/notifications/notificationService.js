@@ -18,3 +18,10 @@ export const markNotificationAsRead = async (notificationId) => {
 
   return response.data
 }
+
+// Get unread notification count
+export const getUnreadNotificationCount = async () => {
+  const response = await api.get('/notifications/unread-count')
+
+  return response.data
+}
