@@ -15,6 +15,7 @@ import ReceivedRoommateRequests from '../features/roommates/pages/ReceivedRoomma
 import Inbox from '../features/messaging/pages/Inbox'
 import Conversation from '../features/messaging/pages/Conversation'
 import Notifications from '../features/notifications/pages/Notifications'
+import AdminUsers from '../features/admin/pages/AdminUsers'
 
 function AppRouter() {
   return (
@@ -131,7 +132,16 @@ function AppRouter() {
           </ProtectedRoute>
         }
       />
-      
+
+      <Route
+        path="/admin/users"
+        element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <AdminUsers />
+          </ProtectedRoute>
+        }
+      />
+
     </Routes>
   )
 }
