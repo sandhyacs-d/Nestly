@@ -3,6 +3,8 @@ import User from "../models/user.js";
 import mongoose from "mongoose";
 import { getIO } from "../socket/io.js";
 import { disconnectUserSockets } from "../socket/disconnectUserSocket.js";
+import Property from "../models/property.js";
+import RoommateProfile from "../models/roommateProfile.js";
 
 export async function getAllUsers(req, res) {
     const page = Number.parseInt(req.query.page, 10) || 1;
@@ -86,7 +88,7 @@ export async function updateUserRole(req, res) {
         });
     }
 
-    
+
     if (req.user._id.toString() === id) {
         return res.status(403).json({
             success: false,
@@ -103,7 +105,7 @@ export async function updateUserRole(req, res) {
         });
     }
 
-    
+
     if (user.role === "admin") {
         const adminCount = await User.countDocuments({
             role: "admin"
@@ -122,7 +124,7 @@ export async function updateUserRole(req, res) {
     user.role = role;
     await user.save();
 
-    
+
     if (roleChanged) {
         const io = getIO();
         await disconnectUserSockets(io, user._id);
@@ -200,3 +202,80 @@ export async function setUserSuspensionStatus(req, res) {
         }
     });
 }
+
+export const getAdminDashboardStats = async (req, res) => {
+    try {
+        const [
+            totalUsers,
+            renters,
+            owners,
+            admins,
+            activeUsers,
+            inactiveUsers,
+            suspendedUsers,
+            totalProperties,
+            activeProperties,
+            rentedProperties,
+            inactiveProperties,
+            totalRoommateProfiles,
+            activeRoommateProfiles,
+            inactiveRoommateProfiles
+        ] = await Promise.all([
+            User.countDocuments(),
+            User.countDocuments({ role: "renter" }),
+            User.countDocuments({ role: "owner" }),
+            User.countDocuments({ role: "admin" }),
+            User.countDocuments({ isActive: true }),
+            User.countDocuments({ isActive: false }),
+            User.countDocuments({ isSuspended: true }),
+
+            Property.countDocuments(),
+            Property.countDocuments({ status: "active" }),
+            Property.countDocuments({ status: "rented" }),
+            Property.countDocuments({ status: "inactive" }),
+
+            RoommateProfile.countDocuments(),
+            RoommateProfile.countDocuments({ isActive: true }),
+            RoommateProfile.countDocuments({ isActive: false })
+        ]);
+
+        return res.status(200).json({
+            success: true,
+            data: {
+                users: {
+                    total: totalUsers,
+                    byRole: {
+                        renters,
+                        owners,
+                        admins
+                    },
+                    accounts: {
+                        active: activeUsers,
+                        inactive: inactiveUsers,
+                        suspended: suspendedUsers
+                    }
+                },
+                properties: {
+                    total: totalProperties,
+                    byStatus: {
+                        active: activeProperties,
+                        rented: rentedProperties,
+                        inactive: inactiveProperties
+                    }
+                },
+                roommateProfiles: {
+                    total: totalRoommateProfiles,
+                    active: activeRoommateProfiles,
+                    inactive: inactiveRoommateProfiles
+                }
+            }
+        });
+    } catch (error) {
+        console.error("Get admin dashboard stats error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to retrieve dashboard statistics"
+        });
+    }
+};

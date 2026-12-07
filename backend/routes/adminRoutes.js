@@ -4,6 +4,7 @@ import { getAllUsers, getUserById, setUserSuspensionStatus, updateUserRole } fro
 import { authMiddleware } from "../middleware/protect.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { authorize } from "../middleware/authorize.js";
+import { getAdminDashboardStats } from "../controllers/adminController.js";
 
 
 const router = express.Router();
@@ -29,6 +30,28 @@ const router = express.Router();
  *         description: Internal server error
  */
 router.get("/users", authMiddleware, authorize("admin"), asyncHandler(getAllUsers));
+
+/**
+ * @swagger
+ * /api/admin/dashboard/stats:
+ *   get:
+ *     summary: Get admin dashboard statistics
+ *     description: Retrieves overview statistics for users, properties, and roommate profiles. Accessible only to administrators.
+ *     tags: [Admin]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Dashboard statistics retrieved successfully
+ *       401:
+ *         description: Unauthorized - Authentication required
+ *       403:
+ *         description: Forbidden - Admin access required
+ *       500:
+ *         description: Failed to retrieve dashboard statistics
+ */
+
+router.get("/dashboard/stats", authMiddleware, authorize("admin"), getAdminDashboardStats);
 
 /**
  * @swagger
@@ -154,5 +177,7 @@ router.patch("/users/:id/role",authMiddleware,authorize("admin"),asyncHandler(up
  *         description: Internal server error
  */
 router.patch("/users/:id/status",authMiddleware,authorize("admin"),asyncHandler(setUserSuspensionStatus));
+
+
 
 export default router;
