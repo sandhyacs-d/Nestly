@@ -34,3 +34,10 @@ export const updateUserSuspensionStatus = async (id, isSuspended) => {
 
   return response.data
 }
+
+// Get admin dashboard statistics
+export const getAdminDashboardStats = async () => {
+  const response = await api.get('/admin/dashboard/stats')
+
+  return response.data
+}
