@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import { getAdminDashboardStats } from '../adminService'
 
@@ -27,6 +28,23 @@ function AdminDashboard() {
     fetchStats()
   }, [])
 
+  const handleRefresh = async () => {
+    try {
+      setLoading(true)
+      setError('')
+
+      const data = await getAdminDashboardStats()
+      setStats(data.data)
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        'Failed to refresh dashboard statistics.'
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
+
   if (loading) {
     return (
       <main>
@@ -41,6 +59,9 @@ function AdminDashboard() {
       <main>
         <h1>Admin Dashboard</h1>
         <p role="alert">{error}</p>
+        <button type="button" onClick={handleRefresh}>
+          Retry
+        </button>
       </main>
     )
   }
@@ -50,6 +71,14 @@ function AdminDashboard() {
       <header>
         <h1>Admin Dashboard</h1>
         <p>Overview of the Nestly platform.</p>
+
+        <button
+          type="button"
+          onClick={handleRefresh}
+          disabled={loading}
+        >
+          {loading ? 'Refreshing...' : 'Refresh Statistics'}
+        </button>
       </header>
 
       <section>
