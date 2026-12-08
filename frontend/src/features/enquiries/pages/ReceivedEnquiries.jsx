@@ -1,11 +1,16 @@
 
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import {
   getReceivedEnquiries,
   updateEnquiryStatus,
 } from '../enquiryService'
+import './ReceivedEnquiries.css'
 
 function ReceivedEnquiries() {
+  const [searchParams] = useSearchParams()
+  const enquiryId = searchParams.get('enquiryId')
+
   const [enquiries, setEnquiries] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -31,6 +36,20 @@ function ReceivedEnquiries() {
 
     fetchEnquiries()
   }, [])
+
+  // Scroll to the enquiry opened from a notification
+  useEffect(() => {
+    if (!enquiryId || enquiries.length === 0) return
+
+    const enquiryElement = document.getElementById(
+      `enquiry-${enquiryId}`
+    )
+
+    enquiryElement?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center',
+    })
+  }, [enquiryId, enquiries])
 
   const handleStatusUpdate = async (enquiryId, status) => {
     try {
@@ -78,11 +97,15 @@ function ReceivedEnquiries() {
         <div className="received-enquiries-list">
           {enquiries.map((enquiry) => (
             <article
-              className="enquiry-card"
+              id={`enquiry-${enquiry._id}`}
+              className={`enquiry-card ${
+                enquiry._id === enquiryId ? 'highlighted' : ''
+              }`}
               key={enquiry._id}
             >
               <div className="enquiry-card-header">
                 <h2>{enquiry.property?.title || 'Property'}</h2>
+
                 <span className={`enquiry-status ${enquiry.status}`}>
                   {enquiry.status}
                 </span>
@@ -93,6 +116,7 @@ function ReceivedEnquiries() {
                   <strong>From:</strong>{' '}
                   {enquiry.renter?.name || 'Unknown renter'}
                 </p>
+
                 <p>
                   <strong>Email:</strong>{' '}
                   {enquiry.renter?.email || 'Not available'}

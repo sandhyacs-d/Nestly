@@ -1,19 +1,21 @@
 
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   getNotifications,
-  markNotificationAsRead
+  markNotificationAsRead,
 } from '../notificationService'
 import { getSocket } from '../../../services/socket'
 import { useNotifications } from '../../../context/NotificationContext'
 
 function Notifications() {
+  const navigate = useNavigate()
   const { markAsRead, unreadCount } = useNotifications()
+
   const [notifications, setNotifications] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [updatingId, setUpdatingId] = useState(null)
-
 
   useEffect(() => {
     const fetchNotifications = async () => {
@@ -81,11 +83,42 @@ function Notifications() {
         err.response?.data?.message ||
         'Failed to update notification.'
       )
+      throw err
     } finally {
       setUpdatingId(null)
     }
   }
 
+  const getNotificationPath = (notification) => {
+    const enquiryId = notification.relatedEnquiry?._id ||
+      notification.relatedEnquiry
+
+    if (notification.type === 'enquiry_received' && enquiryId) {
+      return `/enquiries/received?enquiryId=${enquiryId}`
+    }
+
+    if (notification.type === 'enquiry_updated' && enquiryId) {
+      return `/enquiries/sent?enquiryId=${enquiryId}`
+    }
+
+    return null
+  }
+
+  const handleNotificationClick = async (notification) => {
+    try {
+      if (!notification.isRead) {
+        await handleMarkAsRead(notification._id)
+      }
+
+      const path = getNotificationPath(notification)
+
+      if (path) {
+        navigate(path)
+      }
+    } catch (err) {
+      // Do not navigate if marking the notification as read fails.
+    }
+  }
 
   return (
     <div className="notifications-page">
@@ -104,41 +137,57 @@ function Notifications() {
         <p>You don't have any notifications yet.</p>
       ) : (
         <div className="notification-list">
-          {notifications.map((notification) => (
-            <div
-              key={notification._id}
-              className={`notification-item ${notification.isRead ? 'read' : 'unread'
+          {notifications.map((notification) => {
+            const navigationPath = getNotificationPath(notification)
+            const isUpdating = updatingId === notification._id
+
+            return (
+              <div
+                key={notification._id}
+                className={`notification-item ${
+                  notification.isRead ? 'read' : 'unread'
                 }`}
-            >
-              <div>
-                <p>{notification.message}</p>
+              >
+                <div>
+                  <p
+                    onClick={() => handleNotificationClick(notification)}
+                    role={navigationPath ? 'link' : undefined}
+                    tabIndex={navigationPath ? 0 : undefined}
+                    onKeyDown={(event) => {
+                      if (
+                        navigationPath &&
+                        (event.key === 'Enter' || event.key === ' ')
+                      ) {
+                        event.preventDefault()
+                        handleNotificationClick(notification)
+                      }
+                    }}
+                    style={{
+                      cursor: navigationPath ? 'pointer' : 'default',
+                    }}
+                  >
+                    {notification.message}
+                  </p>
 
-                <small>
-                  {new Date(
-                    notification.createdAt
-                  ).toLocaleString()}
-                </small>
+                  <small>
+                    {new Date(notification.createdAt).toLocaleString()}
+                  </small>
+                </div>
+
+                {!notification.isRead && (
+                  <button
+                    type="button"
+                    onClick={() => handleMarkAsRead(notification._id)}
+                    disabled={isUpdating}
+                  >
+                    {isUpdating ? 'Updating...' : 'Mark as read'}
+                  </button>
+                )}
+
+                {notification.isRead && <small>Read</small>}
               </div>
-
-              {!notification.isRead && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    handleMarkAsRead(notification._id)
-                  }
-                  disabled={updatingId === notification._id}
-                >
-                  {updatingId === notification._id
-                    ? 'Updating...'
-                    : 'Mark as read'}
-                </button>
-              )}
-
-              {notification.isRead && (
-                <small>Read</small>
-              )}
-            </div>
-          ))}
+            )
+          })}
         </div>
       )}
     </div>
