@@ -8,6 +8,7 @@ import {
   addFavorite,
   removeFavorite,
 } from '../propertyService'
+import { createEnquiry } from '../../enquiries/enquiryService'
 
 function PropertyDetails() {
   const { id } = useParams()
@@ -21,7 +22,16 @@ function PropertyDetails() {
   const [favoriteLoading, setFavoriteLoading] = useState(false)
   const [favoriteError, setFavoriteError] = useState('')
 
+  const [enquiryMessage, setEnquiryMessage] = useState('')
+  const [enquiryLoading, setEnquiryLoading] = useState(false)
+  const [enquiryError, setEnquiryError] = useState('')
+  const [enquirySuccess, setEnquirySuccess] = useState('')
+
   const canFavorite = isAuthenticated && user?.role === 'renter'
+  const canEnquire =
+    isAuthenticated &&
+    user?.role === 'renter' &&
+    property?.status === 'active'
 
   useEffect(() => {
     const fetchProperty = async () => {
@@ -89,6 +99,31 @@ function PropertyDetails() {
       )
     } finally {
       setFavoriteLoading(false)
+    }
+  }
+
+  const handleEnquirySubmit = async (event) => {
+    event.preventDefault()
+
+    if (!enquiryMessage.trim() || enquiryLoading) return
+
+    setEnquiryLoading(true)
+    setEnquiryError('')
+    setEnquirySuccess('')
+
+    try {
+      const data = await createEnquiry(id, enquiryMessage)
+
+      setEnquirySuccess(
+        data.message || 'Enquiry submitted successfully!'
+      )
+      setEnquiryMessage('')
+    } catch (err) {
+      setEnquiryError(
+        err.response?.data?.message || 'Failed to submit enquiry.'
+      )
+    } finally {
+      setEnquiryLoading(false)
     }
   }
 
@@ -196,6 +231,52 @@ function PropertyDetails() {
                 ))}
               </ul>
             </>
+          )}
+
+          {canEnquire && (
+            <section className="property-enquiry-section">
+              <h2>Interested in this property?</h2>
+              <p>Send an enquiry to the property owner.</p>
+
+              <form onSubmit={handleEnquirySubmit}>
+                <label htmlFor="enquiry-message">
+                  Your message
+                </label>
+
+                <textarea
+                  id="enquiry-message"
+                  value={enquiryMessage}
+                  onChange={(event) =>
+                    setEnquiryMessage(event.target.value)
+                  }
+                  placeholder="Write your enquiry message..."
+                  maxLength={1000}
+                  rows={5}
+                  required
+                />
+
+                <p>
+                  {enquiryMessage.length}/1000 characters
+                </p>
+
+                <button
+                  type="submit"
+                  disabled={enquiryLoading || !enquiryMessage.trim()}
+                >
+                  {enquiryLoading ? 'Submitting...' : 'Send Enquiry'}
+                </button>
+              </form>
+
+              {enquiryError && (
+                <p className="error-message" role="alert">
+                  {enquiryError}
+                </p>
+              )}
+
+              {enquirySuccess && (
+                <p role="status">{enquirySuccess}</p>
+              )}
+            </section>
           )}
         </div>
       </section>
