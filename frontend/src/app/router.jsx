@@ -18,6 +18,7 @@ import Notifications from '../features/notifications/pages/Notifications'
 import AdminUsers from '../features/admin/pages/AdminUsers'
 import AdminUserDetails from '../features/admin/pages/AdminUserDetails'
 import AdminDashboard from '../features/admin/pages/AdminDashboard'
+import ReceivedEnquiries from '../features/enquiries/pages/ReceivedEnquiries'
 
 function AppRouter() {
   return (
@@ -158,6 +159,15 @@ function AppRouter() {
         element={
           <ProtectedRoute allowedRoles={['admin']}>
             <AdminDashboard />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/enquiries/received"
+        element={
+          <ProtectedRoute allowedRoles={['owner']}>
+            <ReceivedEnquiries />
           </ProtectedRoute>
         }
       />

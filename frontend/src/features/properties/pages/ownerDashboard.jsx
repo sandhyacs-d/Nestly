@@ -130,6 +130,13 @@ function OwnerDashboard() {
         >
           + Add New Property
         </Link>
+
+        <Link
+          to="/enquiries/received"
+          className="view-enquiries-link"
+        >
+          View Enquiries
+        </Link>
       </header>
 
       {error && (
