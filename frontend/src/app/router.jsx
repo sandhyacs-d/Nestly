@@ -19,6 +19,7 @@ import AdminUsers from '../features/admin/pages/AdminUsers'
 import AdminUserDetails from '../features/admin/pages/AdminUserDetails'
 import AdminDashboard from '../features/admin/pages/AdminDashboard'
 import ReceivedEnquiries from '../features/enquiries/pages/ReceivedEnquiries'
+import SentEnquiries from '../features/enquiries/pages/SentEnquiries'
 
 function AppRouter() {
   return (
@@ -168,6 +169,15 @@ function AppRouter() {
         element={
           <ProtectedRoute allowedRoles={['owner']}>
             <ReceivedEnquiries />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/enquiries/sent"
+        element={
+          <ProtectedRoute allowedRoles={['renter']}>
+            <SentEnquiries />
           </ProtectedRoute>
         }
       />
