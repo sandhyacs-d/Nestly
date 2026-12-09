@@ -6,8 +6,10 @@ import {
   useState
 } from 'react'
 import { useAuth } from './AuthContext'
-import { getUnreadNotificationCount } from '../features/notifications/notificationService'
-import { getSocket } from '../services/socket'
+import {
+  getUnreadNotificationCount
+} from '../features/notifications/notificationService'
+import { subscribeToSocket } from '../services/socket'
 
 const NotificationContext = createContext(null)
 
@@ -32,18 +34,27 @@ export function NotificationProvider({ children }) {
 
     fetchUnreadCount()
 
-    const socket = getSocket()
-
-    if (!socket) return
+    let activeSocket = null
 
     const handleNewNotification = () => {
       setUnreadCount((previous) => previous + 1)
     }
 
-    socket.on('notification:new', handleNewNotification)
+    const unsubscribe = subscribeToSocket((socket) => {
+      if (activeSocket) {
+        activeSocket.off('notification:new', handleNewNotification)
+      }
+
+      activeSocket = socket
+      activeSocket.on('notification:new', handleNewNotification)
+    })
 
     return () => {
-      socket.off('notification:new', handleNewNotification)
+      unsubscribe()
+
+      if (activeSocket) {
+        activeSocket.off('notification:new', handleNewNotification)
+      }
     }
   }, [isAuthenticated])
 

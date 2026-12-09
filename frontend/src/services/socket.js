@@ -1,11 +1,26 @@
 
 import { io } from 'socket.io-client'
 
-const SOCKET_URL = new URL(
-  import.meta.env.VITE_API_BASE_URL
-).origin
+const SOCKET_URL = new URL(import.meta.env.VITE_API_BASE_URL).origin
 
 let socket = null
+const socketListeners = new Set()
+
+const notifySocketListeners = () => {
+  socketListeners.forEach((listener) => listener(socket))
+}
+
+export const subscribeToSocket = (listener) => {
+  socketListeners.add(listener)
+
+  if (socket) {
+    listener(socket)
+  }
+
+  return () => {
+    socketListeners.delete(listener)
+  }
+}
 
 export const connectSocket = (token) => {
   if (!token) return null
@@ -15,10 +30,7 @@ export const connectSocket = (token) => {
       socket.disconnect()
       socket = null
     } else {
-      if (!socket.connected) {
-        socket.connect()
-      }
-
+      if (!socket.connected) socket.connect()
       return socket
     }
   }
@@ -28,6 +40,8 @@ export const connectSocket = (token) => {
     transports: ['websocket', 'polling'],
     autoConnect: true
   })
+
+  notifySocketListeners()
 
   return socket
 }
