@@ -20,6 +20,7 @@ import AdminUserDetails from '../features/admin/pages/AdminUserDetails'
 import AdminDashboard from '../features/admin/pages/AdminDashboard'
 import ReceivedEnquiries from '../features/enquiries/pages/ReceivedEnquiries'
 import SentEnquiries from '../features/enquiries/pages/SentEnquiries'
+import SentRoommateRequests from '../features/roommates/pages/SentRoommateRequests'
 
 function AppRouter() {
   return (
@@ -106,6 +107,15 @@ function AppRouter() {
         element={
           <ProtectedRoute allowedRoles={['renter']}>
             <ReceivedRoommateRequests />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/roommate-requests/sent"
+        element={
+          <ProtectedRoute allowedRoles={['renter']}>
+            <SentRoommateRequests />
           </ProtectedRoute>
         }
       />

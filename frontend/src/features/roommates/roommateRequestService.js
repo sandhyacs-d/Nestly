@@ -15,6 +15,11 @@ export const getReceivedRoommateRequests = async () => {
   return response.data
 }
 
+export const getSentRoommateRequests = async () => {
+    const response = await api.get('/roommate-requests/sent')
+    return response.data
+}
+
 export const updateRoommateRequestStatus = async (requestId, status) => {
   const response = await api.patch(
     `/roommate-requests/${requestId}/status`,
@@ -23,3 +28,4 @@ export const updateRoommateRequestStatus = async (requestId, status) => {
 
   return response.data
 }
+
