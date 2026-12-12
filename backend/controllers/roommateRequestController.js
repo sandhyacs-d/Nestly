@@ -107,6 +107,26 @@ export const getReceivedRoommateRequests = asyncHandler(async (req, res) => {
     });
 });
 
+export const getSentRoommateRequests = asyncHandler(async (req, res) => {
+    if (req.user.role !== "renter") {
+        throw new AppError(
+            "Only renters can view roommate requests",
+            403
+        );
+    }
+
+    const requests = await RoommateRequest.find({
+        sender: req.user._id
+    })
+        .populate("recipient", "name")
+        .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+        success: true,
+        results: requests.length,
+        data: { requests }
+    });
+});
 
 export const updateRoommateRequestStatus = asyncHandler(async (req, res) => {
     const { requestId } = req.params;
