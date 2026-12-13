@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 import RoommateRequest from "../models/roommateRequest.js";
 import RoommateProfile from "../models/roommateProfile.js";
@@ -9,11 +10,9 @@ export const createRoommateRequest = asyncHandler(async (req, res) => {
     const { recipientId } = req.params;
     const { message } = req.body;
 
-
     if (req.user.role !== "renter") {
         throw new AppError("Only renters can send roommate requests", 403);
     }
-
 
     if (!mongoose.isValidObjectId(recipientId)) {
         throw new AppError("Invalid recipient ID", 400);
@@ -21,9 +20,10 @@ export const createRoommateRequest = asyncHandler(async (req, res) => {
 
     if (recipientId === req.user._id.toString()) {
         throw new AppError(
-            "You cannot send a roommate request to yourself", 400);
+            "You cannot send a roommate request to yourself",
+            400
+        );
     }
-
 
     if (message !== undefined) {
         if (
@@ -31,7 +31,10 @@ export const createRoommateRequest = asyncHandler(async (req, res) => {
             !message.trim() ||
             message.trim().length > 1000
         ) {
-            throw new AppError("Message must be a non-empty string of at most 1000 characters", 400);
+            throw new AppError(
+                "Message must be a non-empty string of at most 1000 characters",
+                400
+            );
         }
     }
 
@@ -41,7 +44,10 @@ export const createRoommateRequest = asyncHandler(async (req, res) => {
     });
 
     if (!recipientProfile) {
-        throw new AppError("Recipient does not have an active roommate profile", 404);
+        throw new AppError(
+            "Recipient does not have an active roommate profile",
+            404
+        );
     }
 
     const existingRequest = await RoommateRequest.findOne({
@@ -50,7 +56,10 @@ export const createRoommateRequest = asyncHandler(async (req, res) => {
     });
 
     if (existingRequest) {
-        throw new AppError("You have already sent a request to this renter", 409);
+        throw new AppError(
+            "You have already sent a request to this renter",
+            409
+        );
     }
 
     try {
@@ -75,11 +84,12 @@ export const createRoommateRequest = asyncHandler(async (req, res) => {
             message: "Roommate request sent successfully",
             data: { roommateRequest }
         });
-
     } catch (error) {
-
         if (error.code === 11000) {
-            throw new AppError("You have already sent a request to this renter", 409);
+            throw new AppError(
+                "You have already sent a request to this renter",
+                409
+            );
         }
 
         throw error;
@@ -190,6 +200,64 @@ export const updateRoommateRequestStatus = asyncHandler(async (req, res) => {
     return res.status(200).json({
         success: true,
         message: `Roommate request ${status} successfully`,
+        data: { request }
+    });
+});
+
+export const cancelRoommateRequest = asyncHandler(async (req, res) => {
+    const { requestId } = req.params;
+
+    if (!mongoose.isValidObjectId(requestId)) {
+        throw new AppError("Invalid roommate request ID", 400);
+    }
+
+    if (req.user.role !== "renter") {
+        throw new AppError(
+            "Only renters can withdraw roommate requests",
+            403
+        );
+    }
+
+    const request = await RoommateRequest.findOneAndUpdate(
+        {
+            _id: requestId,
+            sender: req.user._id,
+            status: "pending"
+        },
+        { $set: { status: "cancelled" } },
+        {
+            returnDocument: "after",
+            runValidators: true
+        }
+    );
+
+    if (!request) {
+        const existingRequest = await RoommateRequest.findOne({
+            _id: requestId,
+            sender: req.user._id
+        }).select("_id status");
+
+        if (!existingRequest) {
+            throw new AppError("Roommate request not found", 404);
+        }
+
+        throw new AppError(
+            "Only pending requests can be withdrawn",
+            409
+        );
+    }
+
+    await createNotificationSafely({
+        recipient: request.recipient,
+        type: "roommate_request_updated",
+        message: "A roommate request sent to you was withdrawn.",
+        relatedUser: req.user._id,
+        relatedRoommateRequest: request._id
+    });
+
+    return res.status(200).json({
+        success: true,
+        message: "Roommate request withdrawn successfully",
         data: { request }
     });
 });
