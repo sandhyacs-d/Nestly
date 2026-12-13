@@ -1,11 +1,13 @@
 
 import { useEffect, useState } from 'react'
 import { discoverRoommates } from '../RoommateService.js'
+import { getSentRoommateRequests } from '../roommateRequestService'
 import RoommateCard from '../components/RoommateCard.jsx'
 import './DiscoverRoommates.css'
 
 function DiscoverRoommate() {
   const [profiles, setProfiles] = useState([])
+  const [sentRequests, setSentRequests] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [pagination, setPagination] = useState({
@@ -23,6 +25,7 @@ function DiscoverRoommate() {
 
   const [appliedFilters, setAppliedFilters] = useState(filters)
 
+  // Fetch roommate profiles
   useEffect(() => {
     const fetchRoommates = async () => {
       try {
@@ -60,6 +63,20 @@ function DiscoverRoommate() {
 
     fetchRoommates()
   }, [pagination.page, appliedFilters])
+
+  // Fetch roommate requests already sent by the current user
+  useEffect(() => {
+    const fetchSentRequests = async () => {
+      try {
+        const data = await getSentRoommateRequests()
+        setSentRequests(data.data?.requests || [])
+      } catch (err) {
+        console.error('Failed to load sent roommate requests:', err)
+      }
+    }
+
+    fetchSentRequests()
+  }, [])
 
   const handleFilterChange = (e) => {
     const { name, value } = e.target
@@ -177,7 +194,11 @@ function DiscoverRoommate() {
         </div>
       </form>
 
-      {error && <p className="error-message" role="alert">{error}</p>}
+      {error && (
+        <p className="error-message" role="alert">
+          {error}
+        </p>
+      )}
 
       {loading ? (
         <p>Finding roommates...</p>
@@ -193,13 +214,28 @@ function DiscoverRoommate() {
           </p>
 
           <section className="roommate-results">
-            {profiles.map((profile) => (
-              <RoommateCard key={profile._id} profile={profile} />
-            ))}
+            {profiles.map((profile) => {
+              const sentRequest = sentRequests.find(
+                (request) =>
+                  request.recipient?._id === profile.user?._id ||
+                  request.recipient === profile.user?._id
+              )
+
+              return (
+                <RoommateCard
+                  key={profile._id}
+                  profile={profile}
+                  sentRequest={sentRequest}
+                />
+              )
+            })}
           </section>
 
           {pagination.totalPages > 1 && (
-            <nav className="roommate-pagination" aria-label="Roommate results pages">
+            <nav
+              className="roommate-pagination"
+              aria-label="Roommate results pages"
+            >
               <button
                 type="button"
                 disabled={pagination.page <= 1}

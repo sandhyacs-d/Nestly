@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { sendRoommateRequest } from '../roommateRequestService'
 import './RoommateCard.css'
 
-function RoommateCard({ profile }) {
+function RoommateCard({ profile, sentRequest }) {
   const {
     user,
     bio,
@@ -19,6 +19,9 @@ function RoommateCard({ profile }) {
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
   const [feedback, setFeedback] = useState('')
+  const [requestStatus, setRequestStatus] = useState(
+    sentRequest?.status || null
+  )
 
   const recipientId = user?._id
 
@@ -27,17 +30,38 @@ function RoommateCard({ profile }) {
     setFeedback('')
 
     try {
-      await sendRoommateRequest(recipientId, message.trim())
+      const response = await sendRoommateRequest(
+        recipientId,
+        message.trim()
+      )
+
+      const newRequest =
+        response.data?.roommateRequest || response.roommateRequest
+
+      setRequestStatus(newRequest?.status || 'pending')
       setFeedback('Roommate request sent successfully!')
       setShowMessage(false)
       setMessage('')
     } catch (error) {
       setFeedback(
         error.response?.data?.message ||
-        'Unable to send roommate request. Please try again.'
+          'Unable to send roommate request. Please try again.'
       )
     } finally {
       setLoading(false)
+    }
+  }
+
+  const getStatusLabel = (status) => {
+    switch (status) {
+      case 'pending':
+        return 'Request Pending'
+      case 'accepted':
+        return 'Request Accepted'
+      case 'rejected':
+        return 'Request Rejected'
+      default:
+        return ''
     }
   }
 
@@ -97,49 +121,57 @@ function RoommateCard({ profile }) {
       )}
 
       <div className="roommate-request-section">
-        {!showMessage && (
-          <button
-            className="send-roommate-request-btn"
-            onClick={() => setShowMessage(true)}
-          >
-            Send Request
-          </button>
-        )}
-
-        {showMessage && (
-          <div className="roommate-request-form">
-            <label htmlFor={`request-message-${recipientId}`}>
-              Add a message (optional)
-            </label>
-
-            <textarea
-              id={`request-message-${recipientId}`}
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              maxLength={1000}
-              placeholder="Introduce yourself..."
-              rows={3}
-            />
-
-            <div className="roommate-request-actions">
+        {requestStatus ? (
+          <p className="roommate-request-status" role="status">
+            {getStatusLabel(requestStatus)}
+          </p>
+        ) : (
+          <>
+            {!showMessage && (
               <button
-                onClick={() => {
-                  setShowMessage(false)
-                  setMessage('')
-                }}
-                disabled={loading}
+                className="send-roommate-request-btn"
+                onClick={() => setShowMessage(true)}
               >
-                Cancel
+                Send Request
               </button>
+            )}
 
-              <button
-                onClick={sendRequest}
-                disabled={loading || !recipientId}
-              >
-                {loading ? 'Sending...' : 'Send Request'}
-              </button>
-            </div>
-          </div>
+            {showMessage && (
+              <div className="roommate-request-form">
+                <label htmlFor={`request-message-${recipientId}`}>
+                  Add a message (optional)
+                </label>
+
+                <textarea
+                  id={`request-message-${recipientId}`}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  maxLength={1000}
+                  placeholder="Introduce yourself..."
+                  rows={3}
+                />
+
+                <div className="roommate-request-actions">
+                  <button
+                    onClick={() => {
+                      setShowMessage(false)
+                      setMessage('')
+                    }}
+                    disabled={loading}
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    onClick={sendRequest}
+                    disabled={loading || !recipientId}
+                  >
+                    {loading ? 'Sending...' : 'Send Request'}
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
         )}
 
         {feedback && (
