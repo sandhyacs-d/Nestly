@@ -1,11 +1,15 @@
 
 import { useEffect, useState } from 'react'
-import { getSentRoommateRequests } from '../roommateRequestService'
+import {
+  getSentRoommateRequests,
+  cancelRoommateRequest
+} from '../roommateRequestService'
 
 function SentRoommateRequests() {
   const [requests, setRequests] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [withdrawingId, setWithdrawingId] = useState(null)
 
   useEffect(() => {
     const fetchRequests = async () => {
@@ -27,6 +31,51 @@ function SentRoommateRequests() {
 
     fetchRequests()
   }, [])
+
+  const handleWithdraw = async (requestId) => {
+    const confirmed = window.confirm(
+      'Are you sure you want to withdraw this roommate request?'
+    )
+
+    if (!confirmed) return
+
+    try {
+      setWithdrawingId(requestId)
+      setError('')
+
+      await cancelRoommateRequest(requestId)
+
+      setRequests((currentRequests) =>
+        currentRequests.map((request) =>
+          request._id === requestId
+            ? { ...request, status: 'cancelled' }
+            : request
+        )
+      )
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        'Unable to withdraw roommate request.'
+      )
+    } finally {
+      setWithdrawingId(null)
+    }
+  }
+
+  const getStatusLabel = (status) => {
+    switch (status) {
+      case 'pending':
+        return 'Pending'
+      case 'accepted':
+        return 'Accepted'
+      case 'rejected':
+        return 'Rejected'
+      case 'cancelled':
+        return 'Withdrawn'
+      default:
+        return status
+    }
+  }
 
   if (loading) {
     return <p>Loading sent roommate requests...</p>
@@ -72,8 +121,21 @@ function SentRoommateRequests() {
 
               <div>
                 <p>
-                  Status: <strong>{request.status}</strong>
+                  Status:{' '}
+                  <strong>{getStatusLabel(request.status)}</strong>
                 </p>
+
+                {request.status === 'pending' && (
+                  <button
+                    type="button"
+                    onClick={() => handleWithdraw(request._id)}
+                    disabled={withdrawingId === request._id}
+                  >
+                    {withdrawingId === request._id
+                      ? 'Withdrawing...'
+                      : 'Withdraw Request'}
+                  </button>
+                )}
               </div>
             </article>
           ))}

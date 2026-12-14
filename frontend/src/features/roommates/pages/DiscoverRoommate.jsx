@@ -25,7 +25,6 @@ function DiscoverRoommate() {
 
   const [appliedFilters, setAppliedFilters] = useState(filters)
 
-  // Fetch roommate profiles
   useEffect(() => {
     const fetchRoommates = async () => {
       try {
@@ -64,7 +63,6 @@ function DiscoverRoommate() {
     fetchRoommates()
   }, [pagination.page, appliedFilters])
 
-  // Fetch roommate requests already sent by the current user
   useEffect(() => {
     const fetchSentRequests = async () => {
       try {
@@ -77,6 +75,20 @@ function DiscoverRoommate() {
 
     fetchSentRequests()
   }, [])
+
+  const handleRequestSent = (newRequest) => {
+    setSentRequests((previous) => {
+      const alreadyExists = previous.some(
+        (request) => request._id === newRequest._id
+      )
+
+      if (alreadyExists) {
+        return previous
+      }
+
+      return [...previous, newRequest]
+    })
+  }
 
   const handleFilterChange = (e) => {
     const { name, value } = e.target
@@ -226,6 +238,7 @@ function DiscoverRoommate() {
                   key={profile._id}
                   profile={profile}
                   sentRequest={sentRequest}
+                  onRequestSent={handleRequestSent}
                 />
               )
             })}

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { sendRoommateRequest } from '../roommateRequestService'
 import './RoommateCard.css'
 
-function RoommateCard({ profile, sentRequest }) {
+function RoommateCard({ profile, sentRequest, onRequestSent }) {
   const {
     user,
     bio,
@@ -38,7 +38,14 @@ function RoommateCard({ profile, sentRequest }) {
       const newRequest =
         response.data?.roommateRequest || response.roommateRequest
 
-      setRequestStatus(newRequest?.status || 'pending')
+      const status = newRequest?.status || 'pending'
+
+      setRequestStatus(status)
+
+      if (newRequest && onRequestSent) {
+        onRequestSent(newRequest)
+      }
+
       setFeedback('Roommate request sent successfully!')
       setShowMessage(false)
       setMessage('')
@@ -60,6 +67,8 @@ function RoommateCard({ profile, sentRequest }) {
         return 'Request Accepted'
       case 'rejected':
         return 'Request Rejected'
+      case 'cancelled':
+        return 'Request Withdrawn'
       default:
         return ''
     }
@@ -130,6 +139,7 @@ function RoommateCard({ profile, sentRequest }) {
             {!showMessage && (
               <button
                 className="send-roommate-request-btn"
+                type="button"
                 onClick={() => setShowMessage(true)}
               >
                 Send Request
@@ -153,6 +163,7 @@ function RoommateCard({ profile, sentRequest }) {
 
                 <div className="roommate-request-actions">
                   <button
+                    type="button"
                     onClick={() => {
                       setShowMessage(false)
                       setMessage('')
@@ -163,6 +174,7 @@ function RoommateCard({ profile, sentRequest }) {
                   </button>
 
                   <button
+                    type="button"
                     onClick={sendRequest}
                     disabled={loading || !recipientId}
                   >

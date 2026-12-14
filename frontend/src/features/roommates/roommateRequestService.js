@@ -16,8 +16,8 @@ export const getReceivedRoommateRequests = async () => {
 }
 
 export const getSentRoommateRequests = async () => {
-    const response = await api.get('/roommate-requests/sent')
-    return response.data
+  const response = await api.get('/roommate-requests/sent')
+  return response.data
 }
 
 export const updateRoommateRequestStatus = async (requestId, status) => {
@@ -29,3 +29,10 @@ export const updateRoommateRequestStatus = async (requestId, status) => {
   return response.data
 }
 
+export const cancelRoommateRequest = async (requestId) => {
+  const response = await api.delete(
+    `/roommate-requests/${requestId}`
+  )
+
+  return response.data
+}
