@@ -1,11 +1,15 @@
 
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import {
   getSentRoommateRequests,
   cancelRoommateRequest
 } from '../roommateRequestService'
 
 function SentRoommateRequests() {
+  const [searchParams] = useSearchParams()
+  const requestId = searchParams.get('requestId')
+
   const [requests, setRequests] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -32,7 +36,20 @@ function SentRoommateRequests() {
     fetchRequests()
   }, [])
 
-  const handleWithdraw = async (requestId) => {
+  useEffect(() => {
+    if (loading || !requestId || requests.length === 0) return
+
+    const element = document.getElementById(`request-${requestId}`)
+
+    if (element) {
+      element.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
+      })
+    }
+  }, [loading, requestId, requests])
+
+  const handleWithdraw = async (id) => {
     const confirmed = window.confirm(
       'Are you sure you want to withdraw this roommate request?'
     )
@@ -40,14 +57,14 @@ function SentRoommateRequests() {
     if (!confirmed) return
 
     try {
-      setWithdrawingId(requestId)
+      setWithdrawingId(id)
       setError('')
 
-      await cancelRoommateRequest(requestId)
+      await cancelRoommateRequest(id)
 
       setRequests((currentRequests) =>
         currentRequests.map((request) =>
-          request._id === requestId
+          request._id === id
             ? { ...request, status: 'cancelled' }
             : request
         )
@@ -102,7 +119,17 @@ function SentRoommateRequests() {
           {requests.map((request) => (
             <article
               key={request._id}
+              id={`request-${request._id}`}
               className="sent-request-card"
+              style={
+                request._id === requestId
+                  ? {
+                      border: '2px solid #2563eb',
+                      borderRadius: '8px',
+                      backgroundColor: '#eff6ff'
+                    }
+                  : undefined
+              }
             >
               <div>
                 <h2>

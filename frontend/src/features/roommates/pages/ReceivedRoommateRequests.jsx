@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   getReceivedRoommateRequests,
   updateRoommateRequestStatus,
@@ -9,6 +9,8 @@ import { createConversation } from '../../messaging/messagingService'
 
 function ReceivedRoommateRequests() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const requestId = searchParams.get('requestId')
 
   const [requests, setRequests] = useState([])
   const [loading, setLoading] = useState(true)
@@ -37,8 +39,21 @@ function ReceivedRoommateRequests() {
     fetchRequests()
   }, [])
 
-  const openConversation = async (requestId) => {
-    const data = await createConversation(requestId)
+  useEffect(() => {
+    if (loading || !requestId || requests.length === 0) return
+
+    const element = document.getElementById(`request-${requestId}`)
+
+    if (element) {
+      element.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
+      })
+    }
+  }, [loading, requestId, requests])
+
+  const openConversation = async (id) => {
+    const data = await createConversation(id)
     const conversationId = data.data?.conversation?._id
 
     if (!conversationId) {
@@ -48,17 +63,17 @@ function ReceivedRoommateRequests() {
     navigate(`/messages/${conversationId}`)
   }
 
-  const handleStatusUpdate = async (requestId, status) => {
+  const handleStatusUpdate = async (id, status) => {
     try {
-      setUpdatingId(requestId)
+      setUpdatingId(id)
       setError('')
       setChatErrorId(null)
 
-      await updateRoommateRequestStatus(requestId, status)
+      await updateRoommateRequestStatus(id, status)
 
       setRequests((previousRequests) =>
         previousRequests.map((request) =>
-          request._id === requestId
+          request._id === id
             ? { ...request, status }
             : request
         )
@@ -66,9 +81,9 @@ function ReceivedRoommateRequests() {
 
       if (status === 'accepted') {
         try {
-          await openConversation(requestId)
+          await openConversation(id)
         } catch (err) {
-          setChatErrorId(requestId)
+          setChatErrorId(id)
           setError(
             err.response?.data?.message ||
             err.message ||
@@ -86,15 +101,15 @@ function ReceivedRoommateRequests() {
     }
   }
 
-  const handleOpenChat = async (requestId) => {
+  const handleOpenChat = async (id) => {
     try {
-      setUpdatingId(requestId)
+      setUpdatingId(id)
       setError('')
       setChatErrorId(null)
 
-      await openConversation(requestId)
+      await openConversation(id)
     } catch (err) {
-      setChatErrorId(requestId)
+      setChatErrorId(id)
       setError(
         err.response?.data?.message ||
         err.message ||
@@ -113,7 +128,9 @@ function ReceivedRoommateRequests() {
     <main className="received-roommate-requests">
       <header>
         <h1>Roommate Requests</h1>
-        <p>Manage requests from people interested in being your roommate.</p>
+        <p>
+          Manage requests from people interested in being your roommate.
+        </p>
       </header>
 
       {error && <p role="alert">{error}</p>}
@@ -128,7 +145,17 @@ function ReceivedRoommateRequests() {
           {requests.map((request) => (
             <article
               key={request._id}
+              id={`request-${request._id}`}
               className="received-request-card"
+              style={
+                request._id === requestId
+                  ? {
+                      border: '2px solid #2563eb',
+                      borderRadius: '8px',
+                      backgroundColor: '#eff6ff'
+                    }
+                  : undefined
+              }
             >
               <div>
                 <h2>{request.sender?.name || 'Nestly Member'}</h2>

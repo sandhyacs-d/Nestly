@@ -90,15 +90,44 @@ function Notifications() {
   }
 
   const getNotificationPath = (notification) => {
-    const enquiryId = notification.relatedEnquiry?._id ||
+    const enquiryId =
+      notification.relatedEnquiry?._id ||
       notification.relatedEnquiry
 
+    const roommateRequestId =
+      notification.relatedRoommateRequest?._id ||
+      notification.relatedRoommateRequest
+
+    // Enquiry notifications
     if (notification.type === 'enquiry_received' && enquiryId) {
       return `/enquiries/received?enquiryId=${enquiryId}`
     }
 
     if (notification.type === 'enquiry_updated' && enquiryId) {
       return `/enquiries/sent?enquiryId=${enquiryId}`
+    }
+
+    // New roommate request received
+    if (
+      notification.type === 'roommate_request' &&
+      roommateRequestId
+    ) {
+      return `/roommate-requests?requestId=${roommateRequestId}`
+    }
+
+    // Roommate request accepted or rejected
+    if (
+      notification.type === 'roommate_request_updated' &&
+      roommateRequestId
+    ) {
+      if (
+        notification.message ===
+        'A roommate request sent to you was withdrawn.'
+      ) {
+        return `/roommate-requests?requestId=${roommateRequestId}`
+      }
+
+      return `/roommate-requests/sent?requestId=${roommateRequestId}`
     }
 
     return null
