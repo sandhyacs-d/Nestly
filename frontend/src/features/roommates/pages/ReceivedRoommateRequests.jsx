@@ -1,15 +1,20 @@
 
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   getReceivedRoommateRequests,
   updateRoommateRequestStatus,
 } from '../roommateRequestService'
+import { createConversation } from '../../messaging/messagingService'
 
 function ReceivedRoommateRequests() {
+  const navigate = useNavigate()
+
   const [requests, setRequests] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [updatingId, setUpdatingId] = useState(null)
+  const [chatErrorId, setChatErrorId] = useState(null)
 
   const fetchRequests = async () => {
     try {
@@ -32,10 +37,22 @@ function ReceivedRoommateRequests() {
     fetchRequests()
   }, [])
 
+  const openConversation = async (requestId) => {
+    const data = await createConversation(requestId)
+    const conversationId = data.data?.conversation?._id
+
+    if (!conversationId) {
+      throw new Error('Conversation ID was not returned.')
+    }
+
+    navigate(`/messages/${conversationId}`)
+  }
+
   const handleStatusUpdate = async (requestId, status) => {
     try {
       setUpdatingId(requestId)
       setError('')
+      setChatErrorId(null)
 
       await updateRoommateRequestStatus(requestId, status)
 
@@ -46,10 +63,42 @@ function ReceivedRoommateRequests() {
             : request
         )
       )
+
+      if (status === 'accepted') {
+        try {
+          await openConversation(requestId)
+        } catch (err) {
+          setChatErrorId(requestId)
+          setError(
+            err.response?.data?.message ||
+            err.message ||
+            'Request accepted, but unable to open conversation.'
+          )
+        }
+      }
     } catch (err) {
       setError(
         err.response?.data?.message ||
         'Unable to update roommate request.'
+      )
+    } finally {
+      setUpdatingId(null)
+    }
+  }
+
+  const handleOpenChat = async (requestId) => {
+    try {
+      setUpdatingId(requestId)
+      setError('')
+      setChatErrorId(null)
+
+      await openConversation(requestId)
+    } catch (err) {
+      setChatErrorId(requestId)
+      setError(
+        err.response?.data?.message ||
+        err.message ||
+        'Unable to open conversation.'
       )
     } finally {
       setUpdatingId(null)
@@ -77,7 +126,10 @@ function ReceivedRoommateRequests() {
       ) : (
         <div className="received-requests-list">
           {requests.map((request) => (
-            <article key={request._id} className="received-request-card">
+            <article
+              key={request._id}
+              className="received-request-card"
+            >
               <div>
                 <h2>{request.sender?.name || 'Nestly Member'}</h2>
 
@@ -99,27 +151,41 @@ function ReceivedRoommateRequests() {
                 {request.status === 'pending' && (
                   <div>
                     <button
+                      type="button"
                       onClick={() =>
                         handleStatusUpdate(request._id, 'accepted')
                       }
                       disabled={updatingId === request._id}
                     >
-                      {updatingId === request._id
-                        ? 'Updating...'
-                        : 'Accept'}
+                      {updatingId === request._id ? 'Updating...' : 'Accept'}
                     </button>
 
                     <button
+                      type="button"
                       onClick={() =>
                         handleStatusUpdate(request._id, 'rejected')
                       }
                       disabled={updatingId === request._id}
                     >
-                      {updatingId === request._id
-                        ? 'Updating...'
-                        : 'Reject'}
+                      {updatingId === request._id ? 'Updating...' : 'Reject'}
                     </button>
                   </div>
+                )}
+
+                {request.status === 'accepted' && (
+                  <button
+                    type="button"
+                    onClick={() => handleOpenChat(request._id)}
+                    disabled={updatingId === request._id}
+                  >
+                    {updatingId === request._id
+                      ? 'Opening chat...'
+                      : 'Open Chat'}
+                  </button>
+                )}
+
+                {chatErrorId === request._id && (
+                  <p>You can try opening the conversation again.</p>
                 )}
               </div>
             </article>
