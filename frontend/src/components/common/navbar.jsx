@@ -22,6 +22,10 @@ function Navbar() {
       <div className="navbar-links">
         <Link to="/">Home</Link>
 
+        {isAuthenticated && user?.role === 'owner' && (
+          <Link to="/dashboard">Dashboard</Link>
+        )}
+
         {isAuthenticated && user?.role === 'admin' && (
           <>
             <Link to="/admin">Admin Dashboard</Link>

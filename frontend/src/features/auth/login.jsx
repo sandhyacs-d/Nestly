@@ -1,6 +1,6 @@
 
 import { useState } from 'react'
-import { useAuth } from '../../context/AuthContext.jsx'
+import { useAuth } from '../../context/AuthContext'
 import { useNavigate } from 'react-router-dom'
 
 function Login() {
@@ -28,8 +28,15 @@ function Login() {
     setLoading(true)
 
     try {
-      await login(formData)
-      navigate('/')
+      const data = await login(formData)
+
+      if (data.user.role === 'owner') {
+        navigate('/dashboard')
+      } else if (data.user.role === 'admin') {
+        navigate('/admin')
+      } else {
+        navigate('/')
+      }
     } catch (err) {
       setError(
         err.response?.data?.message || 'Login failed. Please try again.'
