@@ -98,7 +98,8 @@ button {
 }
 
 .navbar-links > a,
-.navbar-user .notification-link {
+.navbar-user .notification-link,
+.navbar-user .messages-link {
   color: var(--color-text);
   font-size: 0.95rem;
   font-weight: 500;
@@ -108,7 +109,8 @@ button {
 }
 
 .navbar-links > a:hover,
-.navbar-user .notification-link:hover {
+.navbar-user .notification-link:hover,
+.navbar-user .messages-link:hover {
   color: var(--color-secondary);
 }
 

@@ -35,6 +35,10 @@ function Navbar() {
 
         {isAuthenticated ? (
           <div className="navbar-user">
+            <Link to="/messages" className="messages-link">
+              Messages
+            </Link>
+
             <Link to="/notifications" className="notification-link">
               Notifications
               {unreadCount > 0 && (
