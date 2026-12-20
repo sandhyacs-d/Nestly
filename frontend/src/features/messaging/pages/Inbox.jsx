@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../../context/AuthContext'
 import { getConversations } from '../messagingService'
+import './Inbox.css'
 
 function Inbox() {
   const { user } = useAuth()
@@ -34,7 +35,7 @@ function Inbox() {
 
   const getOtherParticipant = (conversation) => {
     return conversation.participants.find(
-      (participant) => participant._id !== user?._id
+      (participant) => participant._id !== user?.id
     )
   }
 
