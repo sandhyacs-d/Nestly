@@ -1,143 +1,202 @@
 
-.discover-roommates {
-  max-width: 1200px;
+/* Discover Roommates Page */
+
+.discover-roommates-page {
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 40px 24px 60px;
+  padding: 48px 5% 80px;
+  color: var(--color-text);
 }
 
 .discover-roommates-header {
-  margin-bottom: 30px;
+  margin-bottom: 36px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .discover-roommates-header h1 {
-  margin: 0 0 8px;
-  color: #111827;
-  font-size: 28px;
+  margin: 0 0 10px;
+  color: var(--color-text);
+  font-size: clamp(1.8rem, 3vw, 2.3rem);
+  font-weight: 750;
 }
 
 .discover-roommates-header p {
   margin: 0;
-  color: #6b7280;
-  font-size: 15px;
+  color: var(--color-text-muted);
+  font-size: 1rem;
+  line-height: 1.6;
 }
+
+/* Filters */
 
 .roommate-filters {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  align-items: end;
-  padding: 22px;
-  margin-bottom: 30px;
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 14px;
-}
-
-.roommate-filter-group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.roommate-filter-group label {
-  color: #374151;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.roommate-filter-group input,
-.roommate-filter-group select {
-  width: 100%;
-  min-width: 0;
-  padding: 11px 12px;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  background: #fff;
-  color: #374151;
-  font: inherit;
-  font-size: 14px;
-  outline: none;
-}
-
-.roommate-filter-group input:focus,
-.roommate-filter-group select:focus {
-  border-color: #6366f1;
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
-}
-
-.roommate-filter-actions {
-  display: flex;
-  gap: 10px;
-}
-
-.roommate-filter-actions button {
-  padding: 11px 17px;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  background: #fff;
-  color: #374151;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.roommate-filter-actions button:first-child {
-  background: #4f46e5;
-  border-color: #4f46e5;
-  color: #fff;
-}
-
-.roommate-filter-actions button:hover {
-  opacity: 0.88;
-}
-
-.roommate-results-heading {
-  margin-bottom: 18px;
-  color: #374151;
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.roommate-results-grid {
-  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px;
+  align-items: end;
+  padding: 26px;
+  margin-bottom: 32px;
+  background: #FFF8F1;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
 }
 
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.filter-field label {
+  color: var(--color-text);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.filter-field input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #DCCBC0;
+  border-radius: 9px;
+  background: #FFFFFF;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.94rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.filter-field input::placeholder {
+  color: #A3958C;
+}
+
+.filter-field input:focus {
+  border-color: var(--color-secondary);
+  box-shadow: 0 0 0 3px rgba(192, 146, 173, 0.18);
+}
+
+/* Filter Actions */
+
+.filter-actions {
+  display: flex;
+  gap: 12px;
+  grid-column: 1 / -1;
+  margin-top: 4px;
+}
+
+.filter-actions button {
+  min-width: 110px;
+  padding: 11px 22px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  background: #F3E8DE;
+  color: var(--color-text);
+  font-size: 0.9rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.filter-actions button:first-child {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #FFFFFF;
+}
+
+.filter-actions button:first-child:hover {
+  background: #765D49;
+  transform: translateY(-1px);
+}
+
+.filter-actions button:last-child:hover {
+  background: #E9D9CB;
+  transform: translateY(-1px);
+}
+
+/* Error Message */
+
+.discover-roommates-page .error-message {
+  padding: 14px 18px;
+  margin-bottom: 24px;
+  border: 1px solid #EBCBD1;
+  border-radius: 10px;
+  background: #F8E4E7;
+  color: #99545D;
+}
+
+/* Results */
+
+.roommate-results-count {
+  margin: 0 0 20px;
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.roommate-results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+/* Empty State */
+
 .roommate-empty-state {
-  padding: 55px 20px;
+  padding: 60px 24px;
   text-align: center;
-  background: #fff;
-  border: 1px dashed #d1d5db;
-  border-radius: 14px;
+  background: #FFF8F1;
+  border: 1px dashed var(--color-border);
+  border-radius: 16px;
 }
 
 .roommate-empty-state h2 {
-  margin: 0 0 8px;
-  color: #374151;
-  font-size: 18px;
+  margin: 0 0 12px;
+  color: var(--color-text);
+  font-size: 1.35rem;
 }
 
 .roommate-empty-state p {
   margin: 0;
-  color: #6b7280;
-  font-size: 14px;
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
 }
+
+/* Pagination */
 
 .roommate-pagination {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 16px;
-  margin-top: 32px;
+  gap: 18px;
+  margin-top: 36px;
+}
+
+.roommate-pagination span {
+  color: var(--color-text-muted);
+  font-size: 0.92rem;
+  font-weight: 600;
 }
 
 .roommate-pagination button {
-  padding: 9px 16px;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  background: #fff;
+  padding: 10px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  background: #FFFFFF;
+  color: var(--color-text);
+  font-size: 0.9rem;
+  font-weight: 600;
   cursor: pointer;
+  transition: background 0.2s;
+}
+
+.roommate-pagination button:hover:not(:disabled) {
+  background: #F3E8DE;
 }
 
 .roommate-pagination button:disabled {
@@ -145,27 +204,38 @@
   cursor: not-allowed;
 }
 
+/* Responsive */
+
 @media (max-width: 900px) {
-  .roommate-filters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .roommate-results {
+    grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 600px) {
-  .discover-roommates {
-    padding: 28px 16px 45px;
+  .discover-roommates-page {
+    padding: 32px 16px 56px;
   }
 
-  .discover-roommates-header h1 {
-    font-size: 23px;
-  }
-
-  .roommate-filters,
-  .roommate-results-grid {
+  .roommate-filters {
     grid-template-columns: 1fr;
+    padding: 20px;
+    gap: 18px;
   }
 
-  .roommate-filter-actions {
-    grid-column: 1;
+  .filter-actions {
+    flex-direction: column;
+  }
+
+  .filter-actions button {
+    width: 100%;
+  }
+
+  .roommate-pagination {
+    gap: 10px;
+  }
+
+  .roommate-pagination button {
+    padding: 9px 13px;
   }
 }
