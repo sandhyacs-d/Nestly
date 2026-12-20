@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom'
 import { getMessages, sendMessage } from '../messagingService'
 import { useAuth } from '../../../context/AuthContext'
 import { getSocket } from '../../../services/socket'
+import './Conversation.css'
 
 function Conversation() {
   const { conversationId } = useParams()
@@ -135,15 +136,14 @@ function Conversation() {
         ) : (
           messages.map((message) => {
             const isOwnMessage =
-              message.sender === user?._id ||
-              message.sender?._id === user?._id
+              message.sender === user?.id ||
+              message.sender?._id === user?.id
 
             return (
               <div
                 key={message._id}
-                className={`message ${
-                  isOwnMessage ? 'own-message' : 'other-message'
-                }`}
+                className={`message ${isOwnMessage ? 'own-message' : 'other-message'
+                  }`}
               >
                 <p>{message.content}</p>
 
