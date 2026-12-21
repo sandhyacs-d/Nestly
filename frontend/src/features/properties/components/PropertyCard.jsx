@@ -3,19 +3,15 @@ import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import { useAuth } from '../../../context/AuthContext'
 import { addFavorite, removeFavorite } from '../propertyService'
+import './PropertyCard.css'
 
-function PropertyCard({
-  property,
-  isFavorite,
-  onFavoriteChange,
-}) {
+function PropertyCard({ property, isFavorite, onFavoriteChange }) {
   const { user, isAuthenticated } = useAuth()
 
   const [favoriteLoading, setFavoriteLoading] = useState(false)
   const [favoriteError, setFavoriteError] = useState('')
 
   const formattedPrice = Number(property.price).toLocaleString('en-IN')
-
   const canFavorite = isAuthenticated && user?.role === 'renter'
 
   const handleFavorite = async (event) => {
@@ -45,8 +41,11 @@ function PropertyCard({
   }
 
   return (
-    <div className="property-card">
-      <Link to={`/properties/${property._id}`} className="property-card-link">
+    <article className="property-card">
+      <Link
+        to={`/properties/${property._id}`}
+        className="property-card-link"
+      >
         <div className="property-image">
           {property.images?.length > 0 ? (
             <img
@@ -59,21 +58,32 @@ function PropertyCard({
               <span>{property.propertyType}</span>
             </div>
           )}
+
+          <span className="property-type-tag">
+            {property.propertyType}
+          </span>
         </div>
 
         <div className="property-card-content">
-          <h3>{property.title}</h3>
+          <div className="property-card-heading">
+            <h3>{property.title}</h3>
+            <p className="property-location">
+              <span aria-hidden="true">⌖</span> {property.location}
+            </p>
+          </div>
 
-          <p className="property-location">{property.location}</p>
+          <div className="property-card-divider" />
 
-          <p className="property-price">
-            Rs. {formattedPrice} <span>/ month</span>
-          </p>
+          <div className="property-card-bottom">
+            <p className="property-price">
+              Rs. {formattedPrice}
+              <span> / month</span>
+            </p>
 
-          <div className="property-details">
-            <span>{property.bedrooms} bed</span>
-            <span>{property.bathrooms} bath</span>
-            <span>{property.propertyType}</span>
+            <div className="property-details">
+              <span>{property.bedrooms} beds</span>
+              <span>{property.bathrooms} baths</span>
+            </div>
           </div>
 
           <div className="property-features">
@@ -92,12 +102,13 @@ function PropertyCard({
             aria-label={
               isFavorite ? 'Remove from favorites' : 'Add to favorites'
             }
+            aria-pressed={isFavorite}
           >
             {favoriteLoading
               ? 'Saving...'
               : isFavorite
-                ? '♥ Saved'
-                : '♡ Save'}
+                ? '♥'
+                : '♡'}
           </button>
 
           {favoriteError && (
@@ -105,7 +116,7 @@ function PropertyCard({
           )}
         </div>
       )}
-    </div>
+    </article>
   )
 }
 
