@@ -1,4 +1,3 @@
-
 import PropertyCard from './PropertyCard'
 
 function FeaturedProperties({
@@ -9,7 +8,7 @@ function FeaturedProperties({
   onFavoriteChange,
 }) {
   if (loading) {
-    return <p className="loading-message">Loading properties...</p>
+    return <p className="loading-message">Finding places for you...</p>
   }
 
   if (error) {
@@ -18,16 +17,34 @@ function FeaturedProperties({
 
   if (!properties || properties.length === 0) {
     return (
-      <section className="featured-properties">
-        <h2>Available Properties</h2>
-        <p>No properties available at the moment.</p>
+      <section id="properties" className="featured-properties">
+        <div className="properties-heading">
+          <span className="properties-eyebrow">A PLACE TO CALL YOURS</span>
+          <h2>Explore available spaces.</h2>
+          <p>We couldn't find any properties matching your search.</p>
+        </div>
       </section>
     )
   }
 
   return (
-    <section className="featured-properties">
-      <h2>Available Properties</h2>
+    <section id="properties" className="featured-properties">
+      <div className="properties-heading">
+        <div>
+          <span className="properties-eyebrow">
+            A PLACE TO CALL YOURS
+          </span>
+          <h2>Spaces worth coming home to.</h2>
+          <p>
+            Explore places that fit your lifestyle, your needs,
+            and your next chapter.
+          </p>
+        </div>
+
+        <span className="properties-count">
+          {properties.length} {properties.length === 1 ? 'place' : 'places'}
+        </span>
+      </div>
 
       <div className="property-grid">
         {properties.map((property) => (
