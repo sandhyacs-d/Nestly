@@ -7,6 +7,7 @@ import {
 } from '../notificationService'
 import { getSocket } from '../../../services/socket'
 import { useNotifications } from '../../../context/NotificationContext'
+import './Notifications.css'
 
 function Notifications() {
   const navigate = useNavigate()
