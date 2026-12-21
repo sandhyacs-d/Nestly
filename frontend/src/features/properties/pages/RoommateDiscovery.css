@@ -1,0 +1,309 @@
+.roommate-discovery {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: 7%;
+  max-width: 1240px;
+  margin: 110px auto;
+  padding: 0 6%;
+  animation: roommateFadeUp 0.8s ease both;
+}
+
+.roommate-discovery-image {
+  position: relative;
+  height: 490px;
+  overflow: hidden;
+  border-radius: 180px 180px 18px 18px;
+  background: #f0e5dc;
+}
+
+.roommate-discovery-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.roommate-discovery-image:hover img {
+  transform: scale(1.045);
+}
+
+.roommate-discovery-content {
+  max-width: 470px;
+}
+
+.roommate-eyebrow {
+  display: inline-block;
+  margin-bottom: 20px;
+  color: #92745b;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.roommate-discovery-content h2 {
+  margin: 0 0 22px;
+  color: #493b32;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(2.5rem, 4.5vw, 4rem);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -1.8px;
+}
+
+.roommate-discovery-content p {
+  margin: 0 0 30px;
+  color: #806f65;
+  font-size: 1rem;
+  line-height: 1.9;
+}
+
+.roommate-discovery-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 24px;
+  padding: 15px 23px;
+  border-radius: 40px;
+  background: #92745b;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.25s ease, transform 0.25s ease;
+}
+
+.roommate-discovery-button:hover {
+  transform: translateY(-3px);
+  background: #74583f;
+}
+
+.roommate-discovery-button span {
+  font-size: 1.15rem;
+  transition: transform 0.25s ease;
+}
+
+.roommate-discovery-button:hover span {
+  transform: translate(3px, -3px);
+}
+
+@keyframes roommateFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 800px) {
+  .roommate-discovery {
+    grid-template-columns: 1fr;
+    gap: 38px;
+    margin: 75px auto;
+  }
+
+  .roommate-discovery-image {
+    height: 390px;
+    border-radius: 130px 130px 16px 16px;
+  }
+
+  .roommate-discovery-content {
+    max-width: 600px;
+  }
+}
+
+@media (max-width: 500px) {
+  .roommate-discovery {
+    margin: 55px auto;
+    padding: 0 5%;
+  }
+
+  .roommate-discovery-image {
+    height: 300px;
+    border-radius: 100px 100px 14px 14px;
+  }
+
+  .roommate-discovery-content h2 {
+    font-size: 2.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roommate-discovery,
+  .roommate-discovery-image img,
+  .roommate-discovery-button,
+  .roommate-discovery-button span {
+    animation: none;
+    transition: none;
+  }
+}
+
+.join-nestly {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 540px;
+  margin-top: 110px;
+  padding: 100px 24px;
+  overflow: hidden;
+  background: #f3dfe1;
+  text-align: center;
+}
+
+.join-nestly-content {
+  position: relative;
+  z-index: 1;
+  max-width: 720px;
+}
+
+.join-nestly-eyebrow {
+  display: block;
+  margin-bottom: 24px;
+  color: #936b72;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+}
+
+.join-nestly-content h2 {
+  margin: 0;
+  color: #493b32;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(3.2rem, 7vw, 6rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -3px;
+}
+
+.join-nestly-content h2 em {
+  display: block;
+  color: #a36f80;
+  font-weight: 400;
+}
+
+.join-nestly-content p {
+  max-width: 510px;
+  margin: 28px auto 34px;
+  color: #806f65;
+  font-size: 1rem;
+  line-height: 1.9;
+}
+
+.join-nestly-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.join-primary-button,
+.join-secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 15px 24px;
+  border: 1px solid #a36f80;
+  border-radius: 40px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.25s ease, background 0.25s ease;
+}
+
+.join-primary-button {
+  background: #a36f80;
+  color: white;
+}
+
+.join-secondary-button {
+  background: transparent;
+  color: #76515e;
+}
+
+.join-primary-button:hover,
+.join-secondary-button:hover {
+  transform: translateY(-4px);
+}
+
+.join-primary-button:hover {
+  background: #89596a;
+}
+
+.join-secondary-button:hover {
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.join-nestly-decoration {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1150px;
+  margin-top: 85px;
+  color: #a77c84;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+@media (max-width: 600px) {
+  .join-nestly {
+    min-height: 480px;
+    margin-top: 65px;
+    padding: 75px 22px;
+  }
+
+  .join-nestly-content h2 {
+    font-size: 3.2rem;
+    letter-spacing: -1.8px;
+  }
+
+  .join-nestly-content p {
+    font-size: 0.92rem;
+  }
+
+  .join-nestly-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .join-nestly-decoration {
+    margin-top: 60px;
+    font-size: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .join-primary-button,
+  .join-secondary-button {
+    transition: none;
+  }
+}
+
+.join-nestly {
+  position: relative;
+  isolation: isolate;
+  border-radius: 50% 50% 0 0 / 5% 5% 0 0;
+  margin-top: 120px;
+  padding-top: 130px;
+}
+
+.join-nestly::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -35px;
+  left: -5%;
+  width: 110%;
+  height: 75px;
+  border-radius: 50%;
+  background: #f3dfe1;
+}
