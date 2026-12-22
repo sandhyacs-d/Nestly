@@ -588,6 +588,7 @@ button {
 }
 
 
+
 /* ==========================
    PROPERTY FILTERS
 ========================== */
@@ -866,6 +867,9 @@ button {
   }
 }
 
+#properties {
+  scroll-margin-top: 100px;
+}
 
 /* ==========================
    PROPERTY DETAILS PAGE
