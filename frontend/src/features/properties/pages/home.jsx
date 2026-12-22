@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getProperties, getFavorites } from '../propertyService'
 import FeaturedProperties from '../components/FeaturedProperties'
@@ -20,6 +21,9 @@ function Home() {
   const [pagination, setPagination] = useState(null)
   const [page, setPage] = useState(1)
   const [favoriteIds, setFavoriteIds] = useState([])
+
+  const propertiesRef = useRef(null)
+  const shouldScrollToResults = useRef(false)
 
   useEffect(() => {
     const fetchProperties = async () => {
@@ -83,9 +87,33 @@ function Home() {
     setPage(1)
   }, [location, propertyType, minPrice, maxPrice, sort])
 
+  // Scroll to property results after a hero search finishes loading.
+  useEffect(() => {
+    if (!loading && shouldScrollToResults.current) {
+      propertiesRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      })
+
+      shouldScrollToResults.current = false
+    }
+  }, [loading, properties])
+
   const handleSearch = (e) => {
     e.preventDefault()
-    setLocation(searchInput.trim())
+
+    const searchedLocation = searchInput.trim()
+
+    if (searchedLocation === location) {
+      propertiesRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      })
+      return
+    }
+
+    shouldScrollToResults.current = true
+    setLocation(searchedLocation)
   }
 
   const handleClearFilters = () => {
@@ -259,13 +287,15 @@ function Home() {
         </div>
       </section>
 
-      <FeaturedProperties
-        properties={properties}
-        loading={loading}
-        error={error}
-        favoriteIds={favoriteIds}
-        onFavoriteChange={handleFavoriteChange}
-      />
+      <div ref={propertiesRef} id="properties">
+        <FeaturedProperties
+          properties={properties}
+          loading={loading}
+          error={error}
+          favoriteIds={favoriteIds}
+          onFavoriteChange={handleFavoriteChange}
+        />
+      </div>
 
       {!loading && pagination && pagination.totalPages > 1 && (
         <div className="pagination">
