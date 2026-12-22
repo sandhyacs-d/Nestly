@@ -1,7 +1,8 @@
 
 import { useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
+import './Login.css'
 
 function Login() {
   const { login } = useAuth()
@@ -47,35 +48,110 @@ function Login() {
   }
 
   return (
-    <div>
-      <h1>Login to Nestly</h1>
+    <main className="login-page">
+      <section className="login-welcome">
+        <Link to="/" className="login-brand">
+          Nestly<span>.</span>
+        </Link>
 
-      <form onSubmit={handleSubmit}>
-        <input
-          type="email"
-          name="email"
-          placeholder="Email"
-          value={formData.email}
-          onChange={handleChange}
-          required
-        />
+        <div className="login-welcome-content">
+          <span className="login-eyebrow">WELCOME BACK</span>
 
-        <input
-          type="password"
-          name="password"
-          placeholder="Password"
-          value={formData.password}
-          onChange={handleChange}
-          required
-        />
+          <h1>
+            Your next chapter
+            <br />
+            starts <span>at home.</span>
+          </h1>
 
-        {error && <p>{error}</p>}
+          <p>
+            Find a place to call yours, connect with the right people,
+            and make yourself at home.
+          </p>
 
-        <button type="submit" disabled={loading}>
-          {loading ? 'Logging in...' : 'Login'}
-        </button>
-      </form>
-    </div>
+          <div className="login-decoration">
+            <div className="decoration-circle circle-one"></div>
+            <div className="decoration-circle circle-two"></div>
+
+            <div className="decoration-house">
+              <div className="house-roof"></div>
+              <div className="house-body">
+                <div className="house-window"></div>
+                <div className="house-door"></div>
+              </div>
+            </div>
+
+            <span className="decoration-sparkle sparkle-one">✦</span>
+            <span className="decoration-sparkle sparkle-two">✧</span>
+          </div>
+        </div>
+
+        <p className="login-welcome-footer">
+          A place to belong. A space to grow.
+        </p>
+      </section>
+
+      <section className="login-form-section">
+        <div className="login-card">
+          <div className="login-card-heading">
+            <span className="login-card-label">YOUR SPACE AWAITS</span>
+            <h2>Welcome back!</h2>
+            <p>Sign in to continue your Nestly journey.</p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="login-form">
+            <div className="login-field">
+              <label htmlFor="login-email">Email address</label>
+              <input
+                id="login-email"
+                type="email"
+                name="email"
+                placeholder="you@example.com"
+                value={formData.email}
+                onChange={handleChange}
+                autoComplete="email"
+                required
+              />
+            </div>
+
+            <div className="login-field">
+              <label htmlFor="login-password">Password</label>
+              <input
+                id="login-password"
+                type="password"
+                name="password"
+                placeholder="Enter your password"
+                value={formData.password}
+                onChange={handleChange}
+                autoComplete="current-password"
+                required
+              />
+            </div>
+
+            {error && (
+              <p className="login-error" role="alert">
+                {error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              className="login-submit"
+              disabled={loading}
+            >
+              {loading ? 'Logging in...' : 'Sign in'}
+              {!loading && <span>→</span>}
+            </button>
+          </form>
+
+          <div className="login-register">
+            <p>
+              New to Nestly?{' '}
+              <Link to="/register">Create an account</Link>
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
   )
 }
 
