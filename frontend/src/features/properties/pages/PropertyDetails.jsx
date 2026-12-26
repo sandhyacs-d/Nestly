@@ -9,6 +9,7 @@ import {
   removeFavorite,
 } from '../propertyService'
 import { createEnquiry } from '../../enquiries/enquiryService'
+import './PropertyDetails.css'
 
 function PropertyDetails() {
   const { id } = useParams()
@@ -128,157 +129,275 @@ function PropertyDetails() {
   }
 
   if (loading) {
-    return <p>Loading property details...</p>
+    return (
+      <main className="property-details-page">
+        <p className="property-details-state">Finding your space...</p>
+      </main>
+    )
   }
 
   if (error) {
-    return <p className="error-message">{error}</p>
+    return (
+      <main className="property-details-page">
+        <p className="error-message">{error}</p>
+      </main>
+    )
   }
 
   if (!property) {
-    return <p>Property not found.</p>
+    return (
+      <main className="property-details-page">
+        <p className="property-details-state">Property not found.</p>
+      </main>
+    )
   }
+
+  const images = property.images || []
 
   return (
     <main className="property-details-page">
-      <div className="property-details-header">
-        <div>
-          <p className="property-details-location">{property.location}</p>
+
+      {/* PROPERTY HERO */}
+      <section className="property-details-hero">
+        <div className="property-details-hero-copy">
+          <span className="property-details-eyebrow">
+            A PLACE TO CALL YOUR OWN
+          </span>
+
+          <p className="property-details-location">
+            {property.location}
+          </p>
+
           <h1>{property.title}</h1>
-        </div>
 
-        <p className="property-details-price">
-          Rs. {Number(property.price).toLocaleString('en-IN')} / month
-        </p>
-      </div>
+          <div className="property-details-hero-bottom">
+            <div>
+              <span className="property-details-price-label">
+                MONTHLY RENT
+              </span>
 
-      {canFavorite && (
-        <div className="property-details-favorite">
-          <button
-            type="button"
-            onClick={handleFavorite}
-            disabled={favoriteLoading}
-            aria-label={
-              isFavorite ? 'Remove from favorites' : 'Add to favorites'
-            }
-          >
-            {favoriteLoading
-              ? 'Saving...'
-              : isFavorite
-                ? '♥ Saved'
-                : '♡ Save property'}
-          </button>
+              <p className="property-details-price">
+                Rs. {Number(property.price).toLocaleString('en-IN')}
+                <span> / month</span>
+              </p>
+            </div>
+
+            {canFavorite && (
+              <button
+                className={`property-details-favorite ${
+                  isFavorite ? 'is-favorite' : ''
+                }`}
+                type="button"
+                onClick={handleFavorite}
+                disabled={favoriteLoading}
+              >
+                {favoriteLoading
+                  ? 'Saving...'
+                  : isFavorite
+                    ? '♥ Saved'
+                    : '♡ Save property'}
+              </button>
+            )}
+          </div>
 
           {favoriteError && (
             <p className="error-message">{favoriteError}</p>
           )}
         </div>
-      )}
 
-      <section className="property-details-gallery">
-        {property.images?.length > 0 ? (
-          property.images.map((image, index) => (
-            <img
-              key={index}
-              src={image}
-              alt={`${property.title} ${index + 1}`}
-            />
-          ))
-        ) : (
-          <div className="property-details-placeholder">
-            No images available
-          </div>
-        )}
+        <div className="property-details-hero-art" aria-hidden="true">
+          <div className="hero-art-ring hero-art-ring-one" />
+          <div className="hero-art-ring hero-art-ring-two" />
+          <div className="hero-art-center">⌂</div>
+          <span className="hero-art-sparkle">✳</span>
+          <span className="hero-art-caption">FIND YOUR SPACE</span>
+        </div>
       </section>
 
-      <section className="property-details-content">
-        <div className="property-details-main">
-          <h2>About this property</h2>
-          <p>{property.description}</p>
-
-          <div className="property-details-specs">
-            <div>
-              <strong>{property.bedrooms}</strong>
-              <span>Bedrooms</span>
-            </div>
-
-            <div>
-              <strong>{property.bathrooms}</strong>
-              <span>Bathrooms</span>
-            </div>
-
-            <div>
-              <strong>{property.propertyType}</strong>
-              <span>Property type</span>
-            </div>
-          </div>
-
-          <h2>Features</h2>
-
-          <div className="property-details-features">
-            <span>{property.furnished ? 'Furnished' : 'Unfurnished'}</span>
-            <span>
-              {property.kitchen ? 'Kitchen available' : 'No kitchen'}
+      {/* PHOTO GALLERY */}
+      <section className="property-details-gallery-section">
+        <div className="property-details-section-heading">
+          <div>
+            <span className="property-details-eyebrow">
+              TAKE A LOOK AROUND
             </span>
+            <h2>A glimpse of your next home<span>.</span></h2>
           </div>
 
+          <span className="property-details-photo-count">
+            {images.length} {images.length === 1 ? 'PHOTO' : 'PHOTOS'}
+          </span>
+        </div>
+
+        <div className={`property-details-gallery ${
+          images.length === 0 ? 'no-images' : ''
+        }`}>
+          {images.length > 0 ? (
+            images.slice(0, 3).map((image, index) => (
+              <div
+                className={`property-gallery-image image-${index + 1}`}
+                key={index}
+              >
+                <img
+                  src={image}
+                  alt={`${property.title} - Photo ${index + 1}`}
+                />
+              </div>
+            ))
+          ) : (
+            <div className="property-details-placeholder">
+              <span>⌂</span>
+              <p>Photos coming soon</p>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* PROPERTY INFORMATION */}
+      <section className="property-details-content">
+
+        <div className="property-details-main">
+
+          {/* DESCRIPTION */}
+          <section className="property-info-section property-description">
+            <span className="property-details-eyebrow">
+              GET TO KNOW THE SPACE
+            </span>
+            <h2>About this property<span>.</span></h2>
+            <p>{property.description}</p>
+          </section>
+
+          {/* PROPERTY FACTS */}
+          <section className="property-facts">
+            <div className="property-fact">
+              <span className="property-fact-number">
+                {property.bedrooms}
+              </span>
+              <span className="property-fact-label">Bedrooms</span>
+            </div>
+
+            <div className="property-fact">
+              <span className="property-fact-number">
+                {property.bathrooms}
+              </span>
+              <span className="property-fact-label">Bathrooms</span>
+            </div>
+
+            <div className="property-fact">
+              <span className="property-fact-number property-type-value">
+                {property.propertyType}
+              </span>
+              <span className="property-fact-label">Property type</span>
+            </div>
+          </section>
+
+          {/* FEATURES */}
+          <section className="property-info-section">
+            <span className="property-details-eyebrow">
+              THE LITTLE DETAILS
+            </span>
+            <h2>Features<span>.</span></h2>
+
+            <div className="property-feature-list">
+              <div className="property-feature">
+                <span className="property-feature-icon">✳</span>
+                <span>
+                  {property.furnished ? 'Furnished' : 'Unfurnished'}
+                </span>
+              </div>
+
+              <div className="property-feature">
+                <span className="property-feature-icon">⌂</span>
+                <span>
+                  {property.kitchen
+                    ? 'Kitchen available'
+                    : 'No kitchen'}
+                </span>
+              </div>
+            </div>
+          </section>
+
+          {/* AMENITIES */}
           {property.amenities?.length > 0 && (
-            <>
-              <h2>Amenities</h2>
+            <section className="property-info-section property-amenities-section">
+              <span className="property-details-eyebrow">
+                MORE TO LOVE
+              </span>
+              <h2>Amenities<span>.</span></h2>
+
               <ul className="property-amenities">
                 {property.amenities.map((amenity, index) => (
                   <li key={index}>{amenity}</li>
                 ))}
               </ul>
-            </>
-          )}
-
-          {canEnquire && (
-            <section className="property-enquiry-section">
-              <h2>Interested in this property?</h2>
-              <p>Send an enquiry to the property owner.</p>
-
-              <form onSubmit={handleEnquirySubmit}>
-                <label htmlFor="enquiry-message">
-                  Your message
-                </label>
-
-                <textarea
-                  id="enquiry-message"
-                  value={enquiryMessage}
-                  onChange={(event) =>
-                    setEnquiryMessage(event.target.value)
-                  }
-                  placeholder="Write your enquiry message..."
-                  maxLength={1000}
-                  rows={5}
-                  required
-                />
-
-                <p>
-                  {enquiryMessage.length}/1000 characters
-                </p>
-
-                <button
-                  type="submit"
-                  disabled={enquiryLoading || !enquiryMessage.trim()}
-                >
-                  {enquiryLoading ? 'Submitting...' : 'Send Enquiry'}
-                </button>
-              </form>
-
-              {enquiryError && (
-                <p className="error-message" role="alert">
-                  {enquiryError}
-                </p>
-              )}
-
-              {enquirySuccess && (
-                <p role="status">{enquirySuccess}</p>
-              )}
             </section>
           )}
         </div>
+
+        {/* ENQUIRY PANEL */}
+        {canEnquire && (
+          <aside className="property-enquiry-section">
+            <div className="enquiry-decoration" aria-hidden="true">
+              ✳
+            </div>
+
+            <span className="property-details-eyebrow">
+              PICTURE YOURSELF HERE?
+            </span>
+
+            <h2>Let's make it happen<span>.</span></h2>
+
+            <p>
+              Have questions or want to see the place?
+              Send the owner a message and take the first step.
+            </p>
+
+            <form onSubmit={handleEnquirySubmit}>
+              <label htmlFor="enquiry-message">
+                YOUR MESSAGE
+              </label>
+
+              <textarea
+                id="enquiry-message"
+                value={enquiryMessage}
+                onChange={(event) =>
+                  setEnquiryMessage(event.target.value)
+                }
+                placeholder="Hi! I'm interested in this property..."
+                maxLength={1000}
+                rows={5}
+                required
+              />
+
+              <span className="enquiry-character-count">
+                {enquiryMessage.length}/1000
+              </span>
+
+              <button
+                type="submit"
+                disabled={enquiryLoading || !enquiryMessage.trim()}
+              >
+                {enquiryLoading ? 'Sending...' : 'Send enquiry ↗'}
+              </button>
+            </form>
+
+            {enquiryError && (
+              <p className="error-message" role="alert">
+                {enquiryError}
+              </p>
+            )}
+
+            {enquirySuccess && (
+              <p className="enquiry-success" role="status">
+                {enquirySuccess}
+              </p>
+            )}
+
+            <div className="enquiry-footer">
+              A little message could lead you home.
+            </div>
+          </aside>
+        )}
       </section>
     </main>
   )
