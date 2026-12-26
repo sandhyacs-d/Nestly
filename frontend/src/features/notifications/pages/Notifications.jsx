@@ -99,7 +99,6 @@ function Notifications() {
       notification.relatedRoommateRequest?._id ||
       notification.relatedRoommateRequest
 
-    // Enquiry notifications
     if (notification.type === 'enquiry_received' && enquiryId) {
       return `/enquiries/received?enquiryId=${enquiryId}`
     }
@@ -108,7 +107,6 @@ function Notifications() {
       return `/enquiries/sent?enquiryId=${enquiryId}`
     }
 
-    // New roommate request received
     if (
       notification.type === 'roommate_request' &&
       roommateRequestId
@@ -116,7 +114,6 @@ function Notifications() {
       return `/roommate-requests?requestId=${roommateRequestId}`
     }
 
-    // Roommate request accepted or rejected
     if (
       notification.type === 'roommate_request_updated' &&
       roommateRequestId
@@ -151,76 +148,154 @@ function Notifications() {
   }
 
   return (
-    <div className="notifications-page">
-      <h1>Notifications</h1>
+    <main className="notifications-page">
+      <div className="notifications-decoration decoration-one" />
+      <div className="notifications-decoration decoration-two" />
 
-      <p>
-        You have {unreadCount} unread notification
-        {unreadCount !== 1 ? 's' : ''}.
-      </p>
+      <div className="notifications-content">
+        <header className="notifications-header">
+          <div className="notifications-heading">
+            <span className="notifications-eyebrow">
+              A LITTLE SOMETHING FOR YOU
+            </span>
 
-      {error && <p role="alert">{error}</p>}
+            <h1>
+              Your <span>notifications.</span>
+            </h1>
 
-      {loading ? (
-        <p>Loading notifications...</p>
-      ) : notifications.length === 0 ? (
-        <p>You don't have any notifications yet.</p>
-      ) : (
-        <div className="notification-list">
-          {notifications.map((notification) => {
-            const navigationPath = getNotificationPath(notification)
-            const isUpdating = updatingId === notification._id
+            <p>
+              Here's what's happening around your Nestly.
+            </p>
+          </div>
 
-            return (
-              <div
-                key={notification._id}
-                className={`notification-item ${
-                  notification.isRead ? 'read' : 'unread'
-                }`}
-              >
-                <div>
-                  <p
-                    onClick={() => handleNotificationClick(notification)}
-                    role={navigationPath ? 'link' : undefined}
-                    tabIndex={navigationPath ? 0 : undefined}
-                    onKeyDown={(event) => {
-                      if (
-                        navigationPath &&
-                        (event.key === 'Enter' || event.key === ' ')
-                      ) {
-                        event.preventDefault()
-                        handleNotificationClick(notification)
-                      }
-                    }}
-                    style={{
-                      cursor: navigationPath ? 'pointer' : 'default',
-                    }}
+          <div className="notifications-unread-count">
+            <span>{unreadCount}</span>
+            {unreadCount === 1 ? 'unread update' : 'unread updates'}
+          </div>
+        </header>
+
+        <section className="notifications-section">
+          <div className="notifications-section-heading">
+            <div>
+              <span className="notifications-section-eyebrow">
+                YOUR ACTIVITY
+              </span>
+              <h2>Recent updates</h2>
+            </div>
+
+            <span className="notifications-count">
+              {notifications.length} total
+            </span>
+          </div>
+
+          {error && (
+            <p className="notifications-error" role="alert">
+              {error}
+            </p>
+          )}
+
+          {loading ? (
+            <div className="notifications-empty">
+              <span className="empty-notification-icon">✧</span>
+              <h2>Just a moment...</h2>
+              <p>Gathering your latest updates.</p>
+            </div>
+          ) : notifications.length === 0 ? (
+            <div className="notifications-empty">
+              <span className="empty-notification-icon">♡</span>
+              <h2>You're all caught up!</h2>
+              <p>
+                Nothing new for now. Your future updates will find
+                their way here.
+              </p>
+            </div>
+          ) : (
+            <div className="notification-list">
+              {notifications.map((notification) => {
+                const navigationPath =
+                  getNotificationPath(notification)
+
+                const isUpdating =
+                  updatingId === notification._id
+
+                const isRoommateNotification =
+                  notification.type?.startsWith('roommate')
+
+                return (
+                  <article
+                    key={notification._id}
+                    className={`notification-item ${
+                      notification.isRead ? 'read' : 'unread'
+                    }`}
                   >
-                    {notification.message}
-                  </p>
+                    <div className="notification-icon">
+                      {isRoommateNotification ? '⌂' : '♡'}
+                    </div>
 
-                  <small>
-                    {new Date(notification.createdAt).toLocaleString()}
-                  </small>
-                </div>
+                    <div className="notification-details">
+                      <button
+                        type="button"
+                        className="notification-open"
+                        onClick={() =>
+                          handleNotificationClick(notification)
+                        }
+                        disabled={!navigationPath || isUpdating}
+                      >
+                        {notification.message}
+                      </button>
 
-                {!notification.isRead && (
-                  <button
-                    type="button"
-                    onClick={() => handleMarkAsRead(notification._id)}
-                    disabled={isUpdating}
-                  >
-                    {isUpdating ? 'Updating...' : 'Mark as read'}
-                  </button>
-                )}
+                      <div className="notification-meta">
+                        <span>
+                          {new Date(
+                            notification.createdAt
+                          ).toLocaleString()}
+                        </span>
 
-                {notification.isRead && <small>Read</small>}
-              </div>
-            )
-          })}
+                        {!notification.isRead && (
+                          <span className="notification-new-label">
+                            NEW
+                          </span>
+                        )}
+
+                        {notification.isRead && (
+                          <span className="notification-read-label">
+                            READ
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {!notification.isRead && (
+                      <button
+                        type="button"
+                        className="notification-mark-button"
+                        onClick={() =>
+                          handleMarkAsRead(notification._id)
+                        }
+                        disabled={isUpdating}
+                      >
+                        {isUpdating ? (
+                          'Updating...'
+                        ) : (
+                          <>
+                            <span>✓</span> Mark as read
+                          </>
+                        )}
+                      </button>
+                    )}
+                  </article>
+                )
+              })}
+            </div>
+          )}
+        </section>
+
+        <div className="notifications-footer">
+          <span>♡</span>
+          <p>A little update makes a home feel closer.</p>
         </div>
-      )}
-    </div>
+      </div>
+    </main>
   )
 }
 
