@@ -1,10 +1,14 @@
 
 import api from '../../services/api'
 
-// Get all users with pagination
-export const getAllUsers = async (page = 1, limit = 20) => {
+// Get all users with pagination and optional filters
+export const getAllUsers = async (page = 1, limit = 20, filters = {}) => {
   const response = await api.get('/admin/users', {
-    params: { page, limit }
+    params: {
+      page,
+      limit,
+      ...filters
+    }
   })
 
   return response.data
@@ -13,16 +17,12 @@ export const getAllUsers = async (page = 1, limit = 20) => {
 // Get a specific user
 export const getUserById = async (id) => {
   const response = await api.get(`/admin/users/${id}`)
-
   return response.data
 }
 
 // Update a user's role
 export const updateUserRole = async (id, role) => {
-  const response = await api.patch(`/admin/users/${id}/role`, {
-    role
-  })
-
+  const response = await api.patch(`/admin/users/${id}/role`, { role })
   return response.data
 }
 
@@ -38,6 +38,5 @@ export const updateUserSuspensionStatus = async (id, isSuspended) => {
 // Get admin dashboard statistics
 export const getAdminDashboardStats = async () => {
   const response = await api.get('/admin/dashboard/stats')
-
   return response.data
 }

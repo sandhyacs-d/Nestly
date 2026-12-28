@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   getAllUsers,
   updateUserRole,
@@ -12,6 +12,10 @@ const PAGE_SIZE = 20
 
 function AdminUsers() {
   const { user: currentUser } = useAuth()
+  const [searchParams, setSearchParams] = useSearchParams()
+
+  const roleFilter = searchParams.get('role') || ''
+  const statusFilter = searchParams.get('status') || ''
 
   const [users, setUsers] = useState([])
   const [pagination, setPagination] = useState(null)
@@ -25,46 +29,71 @@ function AdminUsers() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
 
+  // Reset pagination when filters change
   useEffect(() => {
+    setPage(1)
+  }, [roleFilter, statusFilter])
+
+  // Fetch users with current filters
+  useEffect(() => {
+    let isMounted = true
+
     const fetchUsers = async () => {
       try {
         setLoading(true)
         setError('')
 
-        const data = await getAllUsers(page, PAGE_SIZE)
+        const filters = {}
 
-        setUsers(data.data.users)
-        setPagination(data.pagination)
+        if (roleFilter) filters.role = roleFilter
+        if (statusFilter) filters.status = statusFilter
+
+        const data = await getAllUsers(page, PAGE_SIZE, filters)
+
+        if (isMounted) {
+          setUsers(data.data.users)
+          setPagination(data.pagination)
+        }
       } catch (err) {
-        setError(
-          err.response?.data?.message ||
-          'Failed to load users.'
-        )
+        if (isMounted) {
+          setError(
+            err.response?.data?.message ||
+            'Failed to load users.'
+          )
+        }
       } finally {
-        setLoading(false)
+        if (isMounted) {
+          setLoading(false)
+        }
       }
     }
 
     fetchUsers()
-  }, [page, refreshKey])
 
+    return () => {
+      isMounted = false
+    }
+  }, [page, refreshKey, roleFilter, statusFilter])
+
+  // Clear filters
+  const handleClearFilters = () => {
+    setSearchParams({})
+    setPage(1)
+    setSuccess('')
+    setError('')
+  }
+
+  // Change user role
   const handleRoleChange = async (userId, newRole) => {
     try {
       setUpdatingRoleId(userId)
       setError('')
       setSuccess('')
 
-      const data = await updateUserRole(userId, newRole)
-
-      setUsers((previousUsers) =>
-        previousUsers.map((item) =>
-          item._id === userId
-            ? { ...item, role: data.data.user.role }
-            : item
-        )
-      )
+      await updateUserRole(userId, newRole)
 
       setSuccess('User role updated successfully.')
+      setRefreshKey((previous) => previous + 1)
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -75,6 +104,7 @@ function AdminUsers() {
     }
   }
 
+  // Suspend or reactivate user
   const handleSuspensionChange = async (targetUser) => {
     const newStatus = !targetUser.isSuspended
 
@@ -91,21 +121,9 @@ function AdminUsers() {
       setError('')
       setSuccess('')
 
-      const data = await updateUserSuspensionStatus(
+      await updateUserSuspensionStatus(
         targetUser._id,
         newStatus
-      )
-
-      setUsers((previousUsers) =>
-        previousUsers.map((item) =>
-          item._id === targetUser._id
-            ? {
-                ...item,
-                isActive: data.data.user.isActive,
-                isSuspended: data.data.user.isSuspended
-              }
-            : item
-        )
       )
 
       setSuccess(
@@ -113,6 +131,8 @@ function AdminUsers() {
           ? 'User account suspended successfully.'
           : 'User account reactivated successfully.'
       )
+
+      setRefreshKey((previous) => previous + 1)
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -122,6 +142,31 @@ function AdminUsers() {
       setUpdatingStatusId(null)
     }
   }
+
+  // Determine current filter description
+  const getFilterDescription = () => {
+    const descriptions = []
+
+    if (roleFilter) {
+      descriptions.push(
+        roleFilter.charAt(0).toUpperCase() + roleFilter.slice(1) + 's'
+      )
+    }
+
+    if (statusFilter) {
+      const statusLabels = {
+        active: 'Active Accounts',
+        inactive: 'Inactive Accounts',
+        suspended: 'Suspended Accounts'
+      }
+
+      descriptions.push(statusLabels[statusFilter] || statusFilter)
+    }
+
+    return descriptions.join(' · ')
+  }
+
+  const hasFilters = Boolean(roleFilter || statusFilter)
 
   if (loading) {
     return (
@@ -143,16 +188,47 @@ function AdminUsers() {
       {success && <p role="status">{success}</p>}
 
       <section>
-        <h2>Platform Users</h2>
+        <h2>
+          {hasFilters ? getFilterDescription() : 'Platform Users'}
+        </h2>
+
         <p>
-          Total registered users: {pagination?.total ?? users.length}
+          {hasFilters
+            ? `Showing users matching: ${getFilterDescription()}`
+            : 'All registered users on Nestly.'}
         </p>
+
+        <p>
+          Total matching users: {pagination?.total ?? users.length}
+        </p>
+
+        {hasFilters && (
+          <button
+            type="button"
+            onClick={handleClearFilters}
+          >
+            Clear Filters
+          </button>
+        )}
       </section>
 
       {users.length === 0 ? (
         <section>
           <h2>No users found</h2>
-          <p>There are currently no registered users.</p>
+          <p>
+            {hasFilters
+              ? 'No users match the selected filter.'
+              : 'There are currently no registered users.'}
+          </p>
+
+          {hasFilters && (
+            <button
+              type="button"
+              onClick={handleClearFilters}
+            >
+              View All Users
+            </button>
+          )}
         </section>
       ) : (
         <section>
@@ -207,6 +283,7 @@ function AdminUsers() {
                     <option value="admin" disabled>
                       Administrator
                     </option>
+
                     <option value="renter">Renter</option>
                     <option value="owner">Owner</option>
                   </select>
