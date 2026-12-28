@@ -1,11 +1,10 @@
-
 /* =========================================
    NESTLY — PROPERTY DETAILS
    Shared Owner Dashboard design language
 ========================================= */
 
 .property-details-page {
-  --dash-bg: #fbebda;
+  --dash-bg: #FBEBDA;
   --dash-cream: #fffaf3;
   --dash-white: #fffdf9;
   --dash-blush: #f3dfe2;
@@ -56,12 +55,10 @@
   margin-bottom: 55px;
   border: 1px solid rgba(255, 255, 255, 0.7);
   border-radius: 20px;
-  background: linear-gradient(
-    115deg,
-    #fff7ed 0%,
-    #f7e6df 55%,
-    #f1dce2 100%
-  );
+  background: linear-gradient(115deg,
+      #fff7ed 0%,
+      #f7e6df 55%,
+      #f1dce2 100%);
   box-shadow:
     0 14px 32px rgba(73, 59, 50, 0.07),
     inset 0 1px 0 rgba(255, 255, 255, 0.85);
@@ -340,7 +337,7 @@
   border-bottom: 1px solid var(--dash-border);
 }
 
-.property-info-section > p {
+.property-info-section>p {
   margin: 17px 0 0;
   color: var(--dash-muted);
   font-size: 13px;
@@ -499,7 +496,7 @@
   line-height: 1.15;
 }
 
-.property-enquiry-section > p {
+.property-enquiry-section>p {
   color: var(--dash-muted);
   font-size: 12px;
   line-height: 1.8;
