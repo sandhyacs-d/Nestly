@@ -92,7 +92,6 @@ function OwnerDashboard() {
 
       setSuccess('Property deleted successfully.')
 
-      // Move back if the deleted property was the only item on this page.
       if (properties.length === 1 && page > 1) {
         setPage((previousPage) => previousPage - 1)
       } else {
@@ -108,163 +107,298 @@ function OwnerDashboard() {
     }
   }
 
-  if (loading) {
-    return (
-      <main className="owner-dashboard">
-        <p>Loading your properties...</p>
-      </main>
-    )
-  }
+  const totalProperties =
+    pagination?.totalProperties ?? properties.length
+
+  const activeProperties = properties.filter(
+    (property) => property.status === 'active'
+  ).length
+
+  const rentedProperties = properties.filter(
+    (property) => property.status === 'rented'
+  ).length
 
   return (
     <main className="owner-dashboard">
-      <header className="dashboard-header">
-        <div>
-          <h1>My Properties</h1>
-          <p>Manage and track your property listings.</p>
+
+      {/* WELCOME SECTION */}
+      <section className="dashboard-welcome">
+        <div className="welcome-content">
+          <span className="dashboard-eyebrow">
+            YOUR NESTLY SPACE
+          </span>
+
+          <h1>
+            Your properties,
+            <span> your space.</span>
+          </h1>
+
+          <p>
+            A little place to manage everything.
+            Keep your listings up to date and find the right people
+            for your spaces.
+          </p>
+
+          <div className="welcome-actions">
+            <Link to="/properties/new" className="add-property-link">
+              <span>+</span> Add a Property
+            </Link>
+
+            <Link to="/enquiries/received" className="view-enquiries-link">
+              View Enquiries <span>↗</span>
+            </Link>
+          </div>
         </div>
 
-        <Link
-          to="/properties/new"
-          className="add-property-link"
-        >
-          + Add New Property
-        </Link>
+        <div className="welcome-decoration" aria-hidden="true">
+          <div className="welcome-orbit orbit-one"></div>
+          <div className="welcome-orbit orbit-two"></div>
+          <div className="welcome-circle">
+            <span>⌂</span>
+          </div>
+          <span className="welcome-sparkle sparkle-top">✦</span>
+          <span className="welcome-sparkle sparkle-bottom">✧</span>
+          <span className="welcome-note">A space of your own.</span>
+        </div>
 
-        <Link
-          to="/enquiries/received"
-          className="view-enquiries-link"
-        >
-          View Enquiries
-        </Link>
-      </header>
+        <span className="welcome-bottom-label">
+          MADE FOR LIVING. MADE FOR YOU.
+        </span>
+      </section>
 
+      {/* FEEDBACK MESSAGES */}
       {error && (
-        <p className="error-message">{error}</p>
+        <p className="dashboard-message error-message" role="alert">
+          <span>!</span> {error}
+        </p>
       )}
 
       {success && (
-        <p className="success-message">{success}</p>
-      )}
-
-      <div className="dashboard-summary">
-        <div className="summary-card">
-          <span>Total Listings</span>
-          <h2>{pagination?.totalProperties ?? properties.length}</h2>
-        </div>
-      </div>
-
-      {properties.length === 0 ? (
-        <div className="empty-properties">
-          <h2>No properties listed yet</h2>
-          <p>Start by adding your first rental property.</p>
-
-          <Link to="/properties/new" className="add-property-link">
-            Add a Property
-          </Link>
-        </div>
-      ) : (
-        <>
-          <div className="owner-properties-list">
-            {properties.map((property) => (
-              <article
-                className="owner-property-card"
-                key={property._id}
-              >
-                <div className="property-card-header">
-                  <h2>{property.title}</h2>
-
-                  <span className={`property-status ${property.status}`}>
-                    {property.status}
-                  </span>
-                </div>
-
-                <div className="property-card-details">
-                  <p>
-                    <strong>Location:</strong> {property.location}
-                  </p>
-
-                  <p>
-                    <strong>Rent:</strong> Rs. {property.price} / month
-                  </p>
-                </div>
-
-                <div className="property-status-control">
-                  <label htmlFor={`status-${property._id}`}>
-                    Listing Status
-                  </label>
-
-                  <select
-                    id={`status-${property._id}`}
-                    value={property.status}
-                    onChange={(e) =>
-                      handleStatusChange(property._id, e.target.value)
-                    }
-                    disabled={updatingStatusId === property._id}
-                  >
-                    <option value="active">Active</option>
-                    <option value="rented">Rented</option>
-                    <option value="inactive">Inactive</option>
-                  </select>
-
-                  {updatingStatusId === property._id && (
-                    <span className="status-loading">
-                      Updating...
-                    </span>
-                  )}
-                </div>
-
-                <div className="property-card-actions">
-                  <Link to={`/properties/${property._id}/edit`}>
-                    Edit Property
-                  </Link>
-
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(property._id)}
-                    disabled={deletingId === property._id}
-                  >
-                    {deletingId === property._id
-                      ? 'Deleting...'
-                      : 'Delete'}
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
-
-          {pagination && pagination.totalPages > 1 && (
-            <div className="dashboard-pagination">
-              <button
-                type="button"
-                onClick={() => setPage((previousPage) => previousPage - 1)}
-                disabled={!pagination.hasPreviousPage}
-              >
-                Previous
-              </button>
-
-              <span>
-                Page {pagination.page} of {pagination.totalPages}
-              </span>
-
-              <button
-                type="button"
-                onClick={() => setPage((previousPage) => previousPage + 1)}
-                disabled={!pagination.hasNextPage}
-              >
-                Next
-              </button>
-            </div>
-          )}
-        </>
-      )}
-
-      {pagination && (
-        <p className="dashboard-total">
-          Showing {properties.length} properties · Total listings:{' '}
-          {pagination.totalProperties}
+        <p className="dashboard-message success-message" role="status">
+          <span>✓</span> {success}
         </p>
       )}
+
+      {/* OVERVIEW */}
+      <section className="dashboard-overview">
+        <div className="overview-heading">
+          <div>
+            <span className="section-eyebrow">01 — OVERVIEW</span>
+            <h2>Your listings at a glance.</h2>
+            <p>A quick look at your rental spaces.</p>
+          </div>
+
+          <span className="overview-count">
+            {totalProperties} {totalProperties === 1 ? 'listing' : 'listings'}
+          </span>
+        </div>
+
+        <div className="overview-grid">
+          <article className="overview-card overview-total">
+            <div className="overview-card-top">
+              <span className="overview-card-label">TOTAL LISTINGS</span>
+              <span className="overview-card-icon">⌂</span>
+            </div>
+            <h3>{totalProperties}</h3>
+            <p>Spaces you've shared on Nestly</p>
+            <span className="overview-card-decoration">01</span>
+          </article>
+
+          <article className="overview-card overview-active">
+            <div className="overview-card-top">
+              <span className="overview-card-label">ACTIVE ON THIS PAGE</span>
+              <span className="overview-card-icon">✦</span>
+            </div>
+            <h3>{activeProperties}</h3>
+            <p>Currently available listings</p>
+            <span className="overview-card-decoration">02</span>
+          </article>
+
+          <article className="overview-card overview-rented">
+            <div className="overview-card-top">
+              <span className="overview-card-label">RENTED ON THIS PAGE</span>
+              <span className="overview-card-icon">♡</span>
+            </div>
+            <h3>{rentedProperties}</h3>
+            <p>Spaces marked as rented</p>
+            <span className="overview-card-decoration">03</span>
+          </article>
+        </div>
+
+        <p className="overview-footnote">
+          * Availability figures reflect the currently displayed page.
+        </p>
+      </section>
+
+      {/* PROPERTY MANAGEMENT */}
+      <section className="dashboard-listings">
+        <div className="listings-heading">
+          <div>
+            <span className="section-eyebrow">02 — YOUR SPACES</span>
+            <h2>Every space has a story.</h2>
+            <p>
+              Manage your listings, update availability,
+              and keep your properties looking their best.
+            </p>
+          </div>
+
+          <Link to="/properties/new" className="listings-add-link">
+            + New Listing
+          </Link>
+        </div>
+
+        {loading ? (
+          <div className="dashboard-loading">
+            <div className="loading-spinner"></div>
+            <p>Getting your spaces ready...</p>
+          </div>
+        ) : properties.length === 0 ? (
+          <div className="empty-properties">
+            <div className="empty-decoration" aria-hidden="true">
+              <span>⌂</span>
+              <i></i>
+            </div>
+            <span className="section-eyebrow">A LITTLE PLACE TO BEGIN</span>
+            <h3>Your first listing starts here.</h3>
+            <p>
+              Your rental journey starts with one space.
+              Add your property and let potential renters discover it.
+            </p>
+            <Link to="/properties/new" className="add-property-link">
+              + Add Your First Property
+            </Link>
+          </div>
+        ) : (
+          <>
+            <div className="owner-properties-list">
+              {properties.map((property, index) => (
+                <article
+                  className="owner-property-card"
+                  key={property._id}
+                >
+                  <div className="property-visual">
+                    <div className="property-visual-pattern"></div>
+                    <span className="property-number">
+                      SPACE 0{(page - 1) * PAGE_SIZE + index + 1}
+                    </span>
+
+                    <span className="property-illustration" aria-hidden="true">
+                      ⌂
+                    </span>
+
+                    <span className="property-visual-caption">
+                      YOUR NESTLY LISTING
+                    </span>
+
+                    <span className={`property-status ${property.status}`}>
+                      <span className="status-dot"></span>
+                      {property.status}
+                    </span>
+                  </div>
+
+                  <div className="property-card-content">
+                    <div className="property-title-row">
+                      <h3>{property.title}</h3>
+                      <span className="property-card-arrow">↗</span>
+                    </div>
+
+                    <p className="property-location">
+                      <span>⌖</span> {property.location}
+                    </p>
+
+                    <div className="property-rent">
+                      <div>
+                        <span>MONTHLY RENT</span>
+                        <strong>
+                          Rs. {Number(property.price).toLocaleString('en-IN')}
+                        </strong>
+                      </div>
+                      <span className="rent-period">/ month</span>
+                    </div>
+
+                    <div className="property-status-control">
+                      <label htmlFor={`status-${property._id}`}>
+                        Listing availability
+                      </label>
+
+                      <select
+                        id={`status-${property._id}`}
+                        value={property.status}
+                        onChange={(e) =>
+                          handleStatusChange(property._id, e.target.value)
+                        }
+                        disabled={updatingStatusId === property._id}
+                      >
+                        <option value="active">Active — Available</option>
+                        <option value="rented">Rented</option>
+                        <option value="inactive">Inactive</option>
+                      </select>
+
+                      {updatingStatusId === property._id && (
+                        <span className="status-loading">Updating...</span>
+                      )}
+                    </div>
+
+                    <div className="property-card-actions">
+                      <Link to={`/properties/${property._id}/edit`}>
+                        Edit Listing <span>↗</span>
+                      </Link>
+
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(property._id)}
+                        disabled={deletingId === property._id}
+                      >
+                        {deletingId === property._id
+                          ? 'Deleting...'
+                          : 'Delete'}
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {pagination && pagination.totalPages > 1 && (
+              <div className="dashboard-pagination">
+                <button
+                  type="button"
+                  onClick={() => setPage((previousPage) => previousPage - 1)}
+                  disabled={!pagination.hasPreviousPage}
+                >
+                  ← Previous
+                </button>
+
+                <span>
+                  <strong>{pagination.page}</strong>
+                  <i> / </i>
+                  {pagination.totalPages}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => setPage((previousPage) => previousPage + 1)}
+                  disabled={!pagination.hasNextPage}
+                >
+                  Next →
+                </button>
+              </div>
+            )}
+          </>
+        )}
+
+        {pagination && !loading && properties.length > 0 && (
+          <p className="dashboard-total">
+            Showing {properties.length} of {pagination.totalProperties} properties
+          </p>
+        )}
+      </section>
+
+      {/* CLOSING DETAIL */}
+      <div className="dashboard-closing">
+        <span>Find your place. Find your people.</span>
+        <span>Made with care, by Nestly. ♡</span>
+      </div>
     </main>
   )
 }
