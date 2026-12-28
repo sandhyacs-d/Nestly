@@ -6,39 +6,78 @@ import { disconnectUserSockets } from "../socket/disconnectUserSocket.js";
 import Property from "../models/property.js";
 import RoommateProfile from "../models/roommateProfile.js";
 
-export async function getAllUsers(req, res) {
-    const page = Number.parseInt(req.query.page, 10) || 1;
-    const limit = Number.parseInt(req.query.limit, 10) || 20;
 
-    if (page < 1 || limit < 1 || limit > 50) {
-        return res.status(400).json({
-            success: false,
-            message: "Page must be at least 1 and limit must be between 1 and 50"
-        });
+export const getAllUsers = async (req, res) => {
+  try {
+    const page = Math.max(1, Number(req.query.page) || 1)
+    const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 20))
+
+    const { role, status } = req.query
+
+    const allowedRoles = ['renter', 'owner', 'admin']
+    const allowedStatuses = ['active', 'inactive', 'suspended']
+
+    if (role && !allowedRoles.includes(role)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid user role filter.'
+      })
+    }
+
+    if (status && !allowedStatuses.includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid account status filter.'
+      })
+    }
+
+    const filter = {}
+
+    if (role) {
+      filter.role = role
+    }
+
+    if (status === 'active') {
+      filter.isActive = true
+      filter.isSuspended = { $ne: true }
+    } else if (status === 'inactive') {
+      filter.isActive = false
+    } else if (status === 'suspended') {
+      filter.isSuspended = true
     }
 
     const [users, total] = await Promise.all([
-        User.find()
-            .select("-password -passwordChangedAt")
-            .sort({ _id: -1 })
-            .skip((page - 1) * limit)
-            .limit(limit)
-            .lean(),
-        User.countDocuments()
-    ]);
+      User.find(filter)
+        .select('-password -passwordChangedAt')
+        .sort({ _id: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit),
+
+      User.countDocuments(filter)
+    ])
 
     return res.status(200).json({
-        success: true,
-        results: users.length,
-        pagination: {
-            page,
-            limit,
-            total,
-            totalPages: Math.ceil(total / limit)
-        },
-        data: { users }
-    });
-};
+      success: true,
+      results: users.length,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit)
+      },
+      data: {
+        users
+      }
+    })
+  } catch (error) {
+    console.error('Get all users error:', error)
+
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to retrieve users.'
+    })
+  }
+}
 
 export async function getUserById(req, res) {
     const { id } = req.params;
