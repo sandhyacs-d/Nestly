@@ -5,7 +5,7 @@ import {
   getNotifications,
   markNotificationAsRead,
 } from '../notificationService'
-import { getSocket } from '../../../services/socket'
+import { subscribeToSocket } from '../../../services/socket'
 import { useNotifications } from '../../../context/NotificationContext'
 import './Notifications.css'
 
@@ -40,26 +40,25 @@ function Notifications() {
   }, [])
 
   useEffect(() => {
-    const socket = getSocket()
-
-    if (!socket) return
+    let socket = null
 
     const handleNewNotification = ({ notification }) => {
-      setNotifications((previous) => {
-        const alreadyExists = previous.some(
-          (item) => item._id === notification._id
-        )
-
-        if (alreadyExists) return previous
-
-        return [notification, ...previous]
-      })
+      setNotifications((previous) =>
+        previous.some((item) => item._id === notification._id)
+          ? previous
+          : [notification, ...previous]
+      )
     }
 
-    socket.on('notification:new', handleNewNotification)
+    const unsubscribe = subscribeToSocket((nextSocket) => {
+      socket?.off('notification:new', handleNewNotification)
+      socket = nextSocket
+      socket.on('notification:new', handleNewNotification)
+    })
 
     return () => {
-      socket.off('notification:new', handleNewNotification)
+      unsubscribe()
+      socket?.off('notification:new', handleNewNotification)
     }
   }, [])
 
@@ -224,9 +223,8 @@ function Notifications() {
                 return (
                   <article
                     key={notification._id}
-                    className={`notification-item ${
-                      notification.isRead ? 'read' : 'unread'
-                    }`}
+                    className={`notification-item ${notification.isRead ? 'read' : 'unread'
+                      }`}
                   >
                     <div className="notification-icon">
                       {isRoommateNotification ? '⌂' : '♡'}

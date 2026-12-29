@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { getMessages, sendMessage } from '../messagingService'
 import { useAuth } from '../../../context/AuthContext'
-import { getSocket } from '../../../services/socket'
+import { subscribeToSocket } from '../../../services/socket'
 import './Conversation.css'
 
 function Conversation() {
@@ -54,13 +54,7 @@ function Conversation() {
   }, [conversationId])
 
   useEffect(() => {
-    const socket = getSocket()
-
-    if (!socket) {
-      setError('Socket connection is unavailable. Please log in again.')
-      return
-    }
-
+    let socket = null
     setJoined(false)
 
     const joinConversation = () => {
@@ -81,35 +75,38 @@ function Conversation() {
 
       if (messageConversationId !== conversationId) return
 
-      setMessages((previousMessages) => {
-        const alreadyExists = previousMessages.some(
-          (item) => item._id === message._id
-        )
-
-        return alreadyExists
-          ? previousMessages
-          : [...previousMessages, message]
-      })
+      setMessages((previous) =>
+        previous.some((item) => item._id === message._id)
+          ? previous
+          : [...previous, message]
+      )
     }
 
     const handleConversationError = (data) => {
       setError(data.message || 'Unable to join conversation.')
     }
 
-    socket.on('connect', joinConversation)
-    socket.on('conversation:joined', handleJoined)
-    socket.on('message:new', handleNewMessage)
-    socket.on('conversation:error', handleConversationError)
-
-    if (socket.connected) {
-      joinConversation()
+    const detach = () => {
+      socket?.off('connect', joinConversation)
+      socket?.off('conversation:joined', handleJoined)
+      socket?.off('message:new', handleNewMessage)
+      socket?.off('conversation:error', handleConversationError)
     }
 
+    // Runs now if the socket exists, or as soon as it's created
+    const unsubscribe = subscribeToSocket((nextSocket) => {
+      detach()
+      socket = nextSocket
+      socket.on('connect', joinConversation)
+      socket.on('conversation:joined', handleJoined)
+      socket.on('message:new', handleNewMessage)
+      socket.on('conversation:error', handleConversationError)
+      if (socket.connected) joinConversation()
+    })
+
     return () => {
-      socket.off('connect', joinConversation)
-      socket.off('conversation:joined', handleJoined)
-      socket.off('message:new', handleNewMessage)
-      socket.off('conversation:error', handleConversationError)
+      unsubscribe()
+      detach()
     }
   }, [conversationId])
 
