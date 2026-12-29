@@ -191,3 +191,16 @@ export async function getMyProperties(req, res) {
         }
     });
 }
+
+export async function getMyPropertyById(req, res) {
+    const property = await Property.findOne({
+        _id: req.params.id,
+        owner: req.user._id
+    });
+
+    if (!property) {
+        throw new AppError("Property not found", 404);
+    }
+
+    return res.status(200).json(property);
+}

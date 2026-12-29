@@ -215,6 +215,39 @@ router.get("/", validateQuery, asyncHandler(getProperties));
 
 router.get("/my-properties",authMiddleware,authorize("owner"),validateQuery,asyncHandler(getMyProperties));
 
+
+/**
+ * @swagger
+ * /api/properties/my-properties/{id}:
+ *   get:
+ *     summary: Get owner's property by ID
+ *     description: Retrieves a property belonging to the authenticated owner, including rented or inactive listings.
+ *     tags:
+ *       - Properties
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: MongoDB property ID
+ *     responses:
+ *       200:
+ *         description: Property retrieved successfully
+ *       401:
+ *         description: Authentication required
+ *       403:
+ *         description: Owner access required
+ *       404:
+ *         description: Property not found or does not belong to this owner
+ *       500:
+ *         description: Internal server error
+ */
+
+router.get("/my-properties/:id", authMiddleware, authorize("owner"), asyncHandler(getMyPropertyById));
+
 /**
  * @swagger
  * /api/properties/{id}:
