@@ -13,7 +13,11 @@ function Login() {
     password: '',
   })
 
-  const [error, setError] = useState('')
+  const [error, setError] = useState(() =>
+    sessionStorage.getItem('nestly_session_expired')
+      ? 'Your session has expired. Please sign in again.'
+      : ''
+  )
   const [loading, setLoading] = useState(false)
 
   const handleChange = (e) => {

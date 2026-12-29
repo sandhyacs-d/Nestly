@@ -23,4 +23,25 @@ api.interceptors.request.use(
   }
 )
 
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const token = localStorage.getItem('nestly_token')
+    const sentToken = error.config?.headers?.Authorization
+
+    // Only react when the current token was rejected, not a failed login
+    if (
+      error.response?.status === 401 &&
+      token &&
+      sentToken === `Bearer ${token}` &&
+      error.config.url !== '/auth/login'
+    ) {
+      sessionStorage.setItem('nestly_session_expired', 'true')
+      window.dispatchEvent(new Event('nestly:session-expired'))
+    }
+
+    return Promise.reject(error)
+  }
+)
+
 export default api
