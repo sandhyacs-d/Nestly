@@ -112,6 +112,9 @@ export async function getMessages(req, res) {
     const limit = Math.min(50, Math.max(1, parseInt(req.query.limit, 10) || 20));
     const skip = (page - 1) * limit;
 
+    const latestFirst = req.query.order === "latest";
+    const direction = latestFirst ? -1 : 1;
+
     if (!mongoose.isValidObjectId(conversationId)) {
         throw new AppError("Invalid conversation ID", 400);
     }
@@ -136,13 +139,15 @@ export async function getMessages(req, res) {
 
     const [messages, totalMessages] = await Promise.all([
         Message.find({ conversation: conversationId })
-            .sort({ createdAt: 1, _id: 1 })
+            .sort({ createdAt: direction, _id: direction })
             .skip(skip)
             .limit(limit),
 
         Message.countDocuments({ conversation: conversationId })
     ]);
 
+    // Each page is still displayed oldest to newest
+    if (latestFirst) messages.reverse();
     return res.status(200).json({
         success: true,
         message: "Messages retrieved successfully",
