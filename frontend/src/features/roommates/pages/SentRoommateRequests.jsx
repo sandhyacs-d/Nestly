@@ -1,10 +1,11 @@
 
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   getSentRoommateRequests,
   cancelRoommateRequest
 } from '../roommateRequestService'
+import './RoommateRequests.css'
 
 function SentRoommateRequests() {
   const [searchParams] = useSearchParams()
@@ -100,12 +101,20 @@ function SentRoommateRequests() {
 
   return (
     <main className="sent-roommate-requests">
-      <header>
-        <h1>Sent Roommate Requests</h1>
-        <p>
-          Keep track of the people you've contacted about becoming roommates.
-        </p>
+      <header className="requests-hero">
+        <div>
+          <span className="requests-eyebrow">YOUR NESTLY PEOPLE</span>
+          <h1>Your hellos, <em>on their way.</em></h1>
+          <p>Keep track of the people you've contacted about becoming roommates.</p>
+          <Link to="/discover-roommates" className="hero-button">Find roommates ↗</Link>
+        </div>
+        <div className="hero-circle" aria-hidden="true">✦</div>
       </header>
+
+      <div className="requests-heading">
+        <span className="requests-eyebrow">01 — SENT</span>
+        <h2>Every hello is a start.</h2>
+      </div>
 
       {error && <p role="alert">{error}</p>}
 
@@ -120,16 +129,9 @@ function SentRoommateRequests() {
             <article
               key={request._id}
               id={`request-${request._id}`}
-              className="sent-request-card"
-              style={
-                request._id === requestId
-                  ? {
-                      border: '2px solid #2563eb',
-                      borderRadius: '8px',
-                      backgroundColor: '#eff6ff'
-                    }
-                  : undefined
-              }
+              className={`sent-request-card ${request._id === requestId ? 'request-highlight' : ''}`}
+              data-status={request.status}
+              data-initial={(request.recipient?.name || 'N').charAt(0).toUpperCase()}
             >
               <div>
                 <h2>

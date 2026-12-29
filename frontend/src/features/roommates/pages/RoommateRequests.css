@@ -1,0 +1,109 @@
+.received-roommate-requests, .sent-roommate-requests {
+  max-width: 1200px; margin: 0 auto; padding: 48px 24px 40px; color: #493B32;
+}
+
+.requests-hero {
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 48px; border-radius: 20px;
+  background: linear-gradient(110deg, #FFF6EC, #F2DCDF);
+  box-shadow: 0 12px 30px rgba(73, 59, 50, 0.08);
+}
+.requests-hero > div:first-child { max-width: 620px; }
+.requests-eyebrow { color: #92745B; font-size: 10px; font-weight: 700; letter-spacing: 2px; }
+.requests-hero h1, .requests-heading h2 {
+  font-family: Georgia, 'Times New Roman', serif; font-weight: 400; letter-spacing: -1px;
+}
+.requests-hero h1 { margin: 18px 0 15px; font-size: clamp(38px, 4.5vw, 58px); line-height: 1.08; }
+.requests-hero h1 em { color: #A87590; }
+.requests-hero p { margin: 0 0 26px; color: #806F65; line-height: 1.8; }
+.hero-button {
+  display: inline-block; padding: 14px 24px; border-radius: 999px;
+  background: #92745B; color: #FFFFFF; font-size: 13px; font-weight: 700; text-decoration: none;
+}
+
+.hero-circle {
+  display: grid; place-items: center; flex-shrink: 0;
+  width: 190px; height: 190px; margin-right: 6%; border-radius: 50%;
+  background: linear-gradient(145deg, #E9D2D1, #D5B5BD);
+  color: #FFFAF3; font: 80px Georgia, serif;
+  box-shadow: 0 0 0 14px rgba(255, 250, 245, 0.55), 0 0 0 46px rgba(192, 146, 173, 0.12);
+}
+
+.requests-heading { margin: 56px 0 24px; }
+.requests-heading h2 { margin: 10px 0 0; font-size: clamp(27px, 3vw, 36px); }
+
+.received-requests-list, .sent-requests-list {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px;
+}
+
+.received-request-card, .sent-request-card {
+  --dot: #C99A45;
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column;
+  border: 1px solid #EFDFD6; border-radius: 16px; background: #FFFCF8;
+  box-shadow: 0 6px 18px rgba(73, 59, 50, 0.06);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+:is(.received-request-card, .sent-request-card):hover {
+  transform: translateY(-4px); box-shadow: 0 14px 30px rgba(73, 59, 50, 0.12);
+}
+[data-status="accepted"] { --dot: #7FA072; }
+[data-status="rejected"] { --dot: #B5656F; }
+[data-status="cancelled"] { --dot: #A39891; }
+
+/* Cover with rings and initial */
+:is(.received-request-card, .sent-request-card)::before {
+  content: attr(data-initial);
+  display: grid; place-items: center; height: 160px;
+  color: #92745B; font: 44px Georgia, serif;
+  background:
+    radial-gradient(circle, rgba(255,255,255,0.55) 0 42px, transparent 43px),
+    radial-gradient(circle at 62% 70%, transparent 0 78px, rgba(255,255,255,0.8) 79px, transparent 80px),
+    radial-gradient(circle at 38% 30%, transparent 0 108px, rgba(255,255,255,0.7) 109px, transparent 110px),
+    linear-gradient(135deg, #EBDCD4, #E6D0D6);
+}
+
+:is(.received-request-card, .sent-request-card) > div:first-child {
+  flex: 1; padding: 22px 20px 16px; overflow-wrap: anywhere;
+}
+:is(.received-request-card, .sent-request-card) h2 {
+  margin: 0 0 10px; font: 400 20px Georgia, serif;
+}
+:is(.received-request-card, .sent-request-card) > div:first-child p {
+  margin: 0 0 14px; color: #806F65; font-style: italic; line-height: 1.7;
+}
+:is(.received-request-card, .sent-request-card) > div:first-child span {
+  color: #92745B; font-size: 11px; letter-spacing: 1px; text-transform: uppercase;
+}
+
+:is(.received-request-card, .sent-request-card) > div:last-child {
+  margin: 0 20px; padding: 16px 0 18px; border-top: 1px solid #EFDFD6;
+}
+:is(.received-request-card, .sent-request-card) > div:last-child > p:first-child {
+  position: absolute; top: 14px; right: 14px; margin: 0;
+  padding: 6px 12px; border-radius: 999px; background: #FFFCF8; font-size: 0;
+}
+:is(.received-request-card, .sent-request-card) strong { font-size: 11px; text-transform: capitalize; }
+:is(.received-request-card, .sent-request-card) strong::before { content: "● "; color: var(--dot); }
+
+:is(.received-request-card, .sent-request-card) > div:last-child > div { display: flex; gap: 8px; }
+:is(.received-request-card, .sent-request-card) button {
+  width: 100%; padding: 11px; border: 1px solid #92745B; border-radius: 999px;
+  background: #92745B; color: #FFFFFF; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.received-request-card button + button, .sent-request-card button {
+  border-color: #E5CFCB; background: transparent; color: #99545D;
+}
+:is(.received-request-card, .sent-request-card) button:disabled { opacity: 0.6; cursor: not-allowed; }
+.request-highlight { border: 2px solid #C092AD; }
+
+:is(.received-roommate-requests, .sent-roommate-requests)::after {
+  content: "Find your place. Find your people.";
+  display: block; margin-top: 48px; color: #A08E84; font: italic 12px Georgia, serif;
+}
+
+@media (max-width: 700px) {
+  .requests-hero { padding: 30px 24px; }
+  .hero-circle { display: none; }
+}

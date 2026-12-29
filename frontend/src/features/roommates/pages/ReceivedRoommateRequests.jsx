@@ -1,11 +1,12 @@
 
 import { useEffect, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   getReceivedRoommateRequests,
   updateRoommateRequestStatus,
 } from '../roommateRequestService'
 import { createConversation } from '../../messaging/messagingService'
+import './RoommateRequests.css'
 
 function ReceivedRoommateRequests() {
   const navigate = useNavigate()
@@ -126,12 +127,20 @@ function ReceivedRoommateRequests() {
 
   return (
     <main className="received-roommate-requests">
-      <header>
-        <h1>Roommate Requests</h1>
-        <p>
-          Manage requests from people interested in being your roommate.
-        </p>
+      <header className="requests-hero">
+        <div>
+          <span className="requests-eyebrow">YOUR NESTLY PEOPLE</span>
+          <h1>Good spaces, <em>good people.</em></h1>
+          <p>Meet the people interested in sharing their next chapter with you.</p>
+          <Link to="/roommate-requests/sent" className="hero-button">View sent requests ↗</Link>
+        </div>
+        <div className="hero-circle" aria-hidden="true">♡</div>
       </header>
+
+      <div className="requests-heading">
+        <span className="requests-eyebrow">01 — RECEIVED</span>
+        <h2>Someone said hello.</h2>
+      </div>
 
       {error && <p role="alert">{error}</p>}
 
@@ -146,16 +155,9 @@ function ReceivedRoommateRequests() {
             <article
               key={request._id}
               id={`request-${request._id}`}
-              className="received-request-card"
-              style={
-                request._id === requestId
-                  ? {
-                      border: '2px solid #2563eb',
-                      borderRadius: '8px',
-                      backgroundColor: '#eff6ff'
-                    }
-                  : undefined
-              }
+              className={`received-request-card ${request._id === requestId ? 'request-highlight' : ''}`}
+              data-status={request.status}
+              data-initial={(request.sender?.name || 'N').charAt(0).toUpperCase()}
             >
               <div>
                 <h2>{request.sender?.name || 'Nestly Member'}</h2>
