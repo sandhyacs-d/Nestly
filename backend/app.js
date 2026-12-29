@@ -22,10 +22,6 @@ const app = express();
 // Number of reverse proxies in front of the app (0 when running locally)
 app.set("trust proxy", Number(process.env.TRUST_PROXY_HOPS) || 0);
 
-// TEMPORARY: remove after checking the proxy setup
-app.get("/debug-ip", (req, res) => {
-    res.json({ ip: req.ip, forwardedFor: req.headers["x-forwarded-for"] });
-});
 
 app.use(helmet());
 
