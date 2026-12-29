@@ -129,3 +129,13 @@
   .roommate-profile-header h1 { font-size: 2.4rem; }
 }
 
+/* Form with preview card */
+.roommate-profile-page:has(.profile-layout) { max-width: 1150px; }
+.profile-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; }
+
+@media (max-width: 900px) {
+  .profile-layout { grid-template-columns: minmax(0, 1fr); }
+  .profile-layout .listing-preview { grid-row: auto; }
+  .profile-layout .preview-card { display: block; }
+}
+
