@@ -1,5 +1,6 @@
 
 import express from "express";
+import { authLimiter } from "../middleware/rateLimiter.js";
 import { changePassword, updateMe, deactivateMyAccount, reactivateMyAccount } from "../controllers/authController.js";
 import { authMiddleware } from "../middleware/protect.js";
 import { validateProfileUpdate } from "../middleware/validateProfileUpdate.js";
@@ -140,6 +141,6 @@ router.patch("/me/status",authMiddleware,asyncHandler(deactivateMyAccount));
  *       403:
  *         description: Account is suspended
  */
-router.post("/me/reactivate",asyncHandler(reactivateMyAccount));
+router.post("/me/reactivate", authLimiter, asyncHandler(reactivateMyAccount));
 
 export default router;
