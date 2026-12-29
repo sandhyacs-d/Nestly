@@ -174,3 +174,14 @@
     padding: 10px 13px;
   }
 }
+
+.load-older {
+  align-self: center;
+  flex-shrink: 0;
+  padding: 7px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  background: #FFFFFF;
+  color: var(--color-primary);
+  cursor: pointer;
+}

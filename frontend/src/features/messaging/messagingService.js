@@ -18,7 +18,7 @@ export const getMessages = async (conversationId, page = 1, limit = 20) => {
   const response = await api.get(
     `/conversations/${conversationId}/messages`,
     {
-      params: { page, limit }
+      params: { page, limit, order: 'latest' }
     }
   )
   return response.data

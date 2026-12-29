@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { getMessages, sendMessage } from '../messagingService'
 import { useAuth } from '../../../context/AuthContext'
@@ -17,6 +17,19 @@ function Conversation() {
   const [joined, setJoined] = useState(false)
   const [error, setError] = useState('')
 
+  const [page, setPage] = useState(1)
+  const [hasOlder, setHasOlder] = useState(false)
+  const [loadingOlder, setLoadingOlder] = useState(false)
+  const listRef = useRef(null)
+  const lastMessageId = messages.at(-1)?._id
+
+  // Scroll to the bottom when the newest message changes
+  useEffect(() => {
+    if (listRef.current) {
+      listRef.current.scrollTop = listRef.current.scrollHeight
+    }
+  }, [lastMessageId, loading])
+
   useEffect(() => {
     const fetchMessages = async () => {
       try {
@@ -25,6 +38,8 @@ function Conversation() {
 
         const data = await getMessages(conversationId)
         setMessages(data.data.messages)
+        setPage(1)
+        setHasOlder(data.data.pagination.totalPages > 1)
       } catch (err) {
         setError(
           err.response?.data?.message ||
@@ -122,15 +137,41 @@ function Conversation() {
     }
   }
 
+  const loadOlder = async () => {
+    try {
+      setLoadingOlder(true)
+      setError('')
+      const data = await getMessages(conversationId, page + 1)
+
+      setMessages((current) => {
+        const ids = new Set(current.map((item) => item._id))
+        const older = data.data.messages.filter((item) => !ids.has(item._id))
+        return [...older, ...current]
+      })
+      setPage(page + 1)
+      setHasOlder(page + 1 < data.data.pagination.totalPages)
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to load older messages.')
+    } finally {
+      setLoadingOlder(false)
+    }
+  }
+
   if (loading) {
     return <p>Loading messages...</p>
   }
 
   return (
+
     <div className="conversation-page">
       <h1>Conversation</h1>
 
-      <div className="message-list">
+      <div className="message-list" ref={listRef}>
+        {hasOlder && (
+          <button type="button" className="load-older" onClick={loadOlder} disabled={loadingOlder}>
+            {loadingOlder ? 'Loading...' : 'Load older messages'}
+          </button>
+        )}
         {messages.length === 0 ? (
           <p>No messages yet. Start the conversation!</p>
         ) : (
