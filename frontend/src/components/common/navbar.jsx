@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { useNotifications } from '../../context/NotificationContext'
 import './Navbar.css'
+import { useEffect, useRef } from 'react'
 
 function NestlyLogo() {
   return (
@@ -46,6 +47,53 @@ function NestlyLogo() {
   )
 }
 
+const renterLinks = [
+  { to: '/favorites', label: 'Saved homes' },
+  { to: '/enquiries/sent', label: 'My enquiries' },
+  { to: '/discover-roommates', label: 'Find roommates' },
+  { to: '/roommate-profile', label: 'Roommate profile' },
+  { to: '/roommate-requests', label: 'Requests received' },
+  { to: '/roommate-requests/sent', label: 'Requests sent' },
+]
+
+function RenterMenu() {
+  const menuRef = useRef(null)
+
+  // Close the menu on an outside click or the Escape key
+  useEffect(() => {
+    const close = (event) => {
+      if (event.type === 'keydown' && event.key !== 'Escape') return
+      if (event.type === 'pointerdown' && menuRef.current.contains(event.target)) return
+      menuRef.current.open = false
+    }
+
+    document.addEventListener('pointerdown', close)
+    document.addEventListener('keydown', close)
+
+    return () => {
+      document.removeEventListener('pointerdown', close)
+      document.removeEventListener('keydown', close)
+    }
+  }, [])
+
+  return (
+    <details className="navbar-menu" ref={menuRef}>
+      <summary>My Nestly</summary>
+      <div className="navbar-menu-list">
+        {renterLinks.map((link) => (
+          <Link
+            key={link.to}
+            to={link.to}
+            onClick={() => { menuRef.current.open = false }}
+          >
+            {link.label}
+          </Link>
+        ))}
+      </div>
+    </details>
+  )
+}
+
 function Navbar() {
   const { user, isAuthenticated, logout } = useAuth()
   const { unreadCount } = useNotifications()
@@ -68,6 +116,8 @@ function Navbar() {
         {isAuthenticated && user?.role === 'owner' && (
           <Link to="/dashboard">Dashboard</Link>
         )}
+
+        {isAuthenticated && user?.role === 'renter' && <RenterMenu />}
 
         {isAuthenticated && user?.role === 'admin' && (
           <>
