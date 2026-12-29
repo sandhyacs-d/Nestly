@@ -234,7 +234,7 @@ function AdminUsers() {
         <section>
           {users.map((targetUser) => {
             const isCurrentUser =
-              targetUser._id === currentUser?._id
+              targetUser._id === currentUser?.id
 
             return (
               <article key={targetUser._id}>
