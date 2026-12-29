@@ -21,6 +21,10 @@ export const getMyProperties = async (params = {}) => {
   return response.data
 }
 
+export const getMyPropertyById = async (id) => {
+  const response = await api.get(`/properties/my-properties/${id}`)
+  return response.data
+}
 
 export const updateProperty = async (id, propertyData) => {
   const response = await api.patch(`/properties/${id}`, propertyData)
@@ -46,4 +50,5 @@ export const removeFavorite = async (propertyId) => {
   const response = await api.delete(`/favorites/${propertyId}`)
   return response.data
 }
+
 

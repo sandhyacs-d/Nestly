@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
-  getPropertyById,
+  getMyPropertyById,
   updateProperty,
 } from '../propertyService'
 
@@ -36,7 +36,7 @@ function EditProperty() {
         setError('')
 
         // Preserve the original property response structure.
-        const property = await getPropertyById(id)
+        const property = await getMyPropertyById(id)
 
         setFormData({
           title: property.title || '',
@@ -142,8 +142,8 @@ function EditProperty() {
 
     try {
       setSaving(true)
-      await updateProperty(id, propertyData)
-      navigate(`/properties/${id}`)
+      const data = await updateProperty(id, propertyData)
+      navigate(data.property.status === 'active' ? `/properties/${id}` : '/dashboard')
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -470,7 +470,7 @@ function EditProperty() {
                 <button
                   type="button"
                   className="cancel-button"
-                  onClick={() => navigate(`/properties/${id}`)}
+                  onClick={() => navigate('/dashboard')}
                   disabled={saving}
                 >
                   Cancel
