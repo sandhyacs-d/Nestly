@@ -755,3 +755,9 @@
     padding: 29px 22px;
   }
 }
+
+.enquiry-sent {
+  display: flex; flex-direction: column; gap: 10px; padding: 18px;
+  border: 1px solid #EFDFD6; border-radius: 14px; background: #FFFCF8; color: #493B32;
+}
+.enquiry-sent a { color: #A87590; font-weight: 700; text-decoration: none; }

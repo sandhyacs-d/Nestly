@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../../../context/AuthContext'
 import {
   getPropertyById,
@@ -8,7 +8,7 @@ import {
   addFavorite,
   removeFavorite,
 } from '../propertyService'
-import { createEnquiry } from '../../enquiries/enquiryService'
+import { createEnquiry, getSentEnquiries } from '../../enquiries/enquiryService'
 import './PropertyDetails.css'
 
 function PropertyDetails() {
@@ -27,6 +27,8 @@ function PropertyDetails() {
   const [enquiryLoading, setEnquiryLoading] = useState(false)
   const [enquiryError, setEnquiryError] = useState('')
   const [enquirySuccess, setEnquirySuccess] = useState('')
+  // undefined = still checking, null = not enquired yet
+  const [myEnquiry, setMyEnquiry] = useState(undefined)
 
   const canFavorite = isAuthenticated && user?.role === 'renter'
   const canEnquire =
@@ -119,6 +121,7 @@ function PropertyDetails() {
         data.message || 'Enquiry submitted successfully!'
       )
       setEnquiryMessage('')
+      setMyEnquiry({ status: 'pending' })
     } catch (err) {
       setEnquiryError(
         err.response?.data?.message || 'Failed to submit enquiry.'
@@ -127,6 +130,24 @@ function PropertyDetails() {
       setEnquiryLoading(false)
     }
   }
+
+  useEffect(() => {
+    if (!canEnquire) return
+    let ignore = false
+    setMyEnquiry(undefined)
+
+    getSentEnquiries()
+      .then((response) => {
+        const found = response.data.enquiries.find((item) => item.property?._id === id)
+        if (!ignore) setMyEnquiry(found || null)
+      })
+      // If the check fails, show the form. The server still blocks duplicates.
+      .catch(() => {
+        if (!ignore) setMyEnquiry(null)
+      })
+
+    return () => { ignore = true }
+  }, [id, canEnquire])
 
   if (loading) {
     return (
@@ -184,9 +205,8 @@ function PropertyDetails() {
 
             {canFavorite && (
               <button
-                className={`property-details-favorite ${
-                  isFavorite ? 'is-favorite' : ''
-                }`}
+                className={`property-details-favorite ${isFavorite ? 'is-favorite' : ''
+                  }`}
                 type="button"
                 onClick={handleFavorite}
                 disabled={favoriteLoading}
@@ -229,9 +249,8 @@ function PropertyDetails() {
           </span>
         </div>
 
-        <div className={`property-details-gallery ${
-          images.length === 0 ? 'no-images' : ''
-        }`}>
+        <div className={`property-details-gallery ${images.length === 0 ? 'no-images' : ''
+          }`}>
           {images.length > 0 ? (
             images.slice(0, 3).map((image, index) => (
               <div
@@ -352,34 +371,49 @@ function PropertyDetails() {
               Send the owner a message and take the first step.
             </p>
 
-            <form onSubmit={handleEnquirySubmit}>
-              <label htmlFor="enquiry-message">
-                YOUR MESSAGE
-              </label>
+            {myEnquiry === undefined ? (
+              <p>Checking your enquiries...</p>
+            ) : myEnquiry ? (
+              <div className="enquiry-sent">
+                <strong>
+                  {{
+                    pending: 'Your enquiry is waiting for a reply.',
+                    accepted: 'Good news! Your enquiry was accepted.',
+                    rejected: 'The owner declined this enquiry.',
+                  }[myEnquiry.status]}
+                </strong>
+                <Link to="/enquiries/sent">View my enquiries ↗</Link>
+              </div>
+            ) : (
+              <form onSubmit={handleEnquirySubmit}>
+                <label htmlFor="enquiry-message">
+                  YOUR MESSAGE
+                </label>
 
-              <textarea
-                id="enquiry-message"
-                value={enquiryMessage}
-                onChange={(event) =>
-                  setEnquiryMessage(event.target.value)
-                }
-                placeholder="Hi! I'm interested in this property..."
-                maxLength={1000}
-                rows={5}
-                required
-              />
+                <textarea
+                  id="enquiry-message"
+                  value={enquiryMessage}
+                  onChange={(event) =>
+                    setEnquiryMessage(event.target.value)
+                  }
+                  placeholder="Hi! I'm interested in this property..."
+                  maxLength={1000}
+                  rows={5}
+                  required
+                />
 
-              <span className="enquiry-character-count">
-                {enquiryMessage.length}/1000
-              </span>
+                <span className="enquiry-character-count">
+                  {enquiryMessage.length}/1000
+                </span>
 
-              <button
-                type="submit"
-                disabled={enquiryLoading || !enquiryMessage.trim()}
-              >
-                {enquiryLoading ? 'Sending...' : 'Send enquiry ↗'}
-              </button>
-            </form>
+                <button
+                  type="submit"
+                  disabled={enquiryLoading || !enquiryMessage.trim()}
+                >
+                  {enquiryLoading ? 'Sending...' : 'Send enquiry ↗'}
+                </button>
+              </form>
+            )}
 
             {enquiryError && (
               <p className="error-message" role="alert">
