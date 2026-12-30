@@ -141,7 +141,10 @@ function Navbar() {
               )}
             </Link>
 
-            <Link to="/account">Account</Link>
+            <Link to="/account" className="navbar-account">
+              <span aria-hidden="true">{(user?.name || 'N').charAt(0).toUpperCase()}</span>
+              Account
+            </Link>
 
             <span className="navbar-welcome">
               Welcome, {user?.name}

@@ -238,6 +238,41 @@
   background: #FBEBDA;
 }
 
+/* ACCOUNT LINK */
+
+.navbar .navbar-account {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 16px 5px 5px;
+  border: 1px solid #E5CFCB;
+  border-radius: 999px;
+  background: #FFF8F0;
+  color: #493B32;
+  font-size: 0.95rem;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.navbar .navbar-account:hover {
+  background: #F3DDE3;
+  border-color: #C092AD;
+}
+
+.navbar .navbar-account span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #C092AD, #92745B);
+  color: #FFFFFF;
+  font-family: Georgia, serif;
+  font-size: 0.9rem;
+}
+
 /* TABLET */
 
 @media (max-width: 900px) {
