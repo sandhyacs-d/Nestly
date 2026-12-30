@@ -51,4 +51,6 @@ a.enq-button { flex: none; }
 .enq-error { padding: 14px 18px; border-radius: 12px; background: #FFF0ED; color: #A34336; }
 .enq-empty { padding: 48px 24px; border: 1px dashed #E5CFCB; border-radius: 16px; text-align: center; }
 
+.enq-email { margin: 10px 0 0; color: #806F65; font-size: 0.82rem; text-align: center; }
+
 @media (max-width: 600px) { .enq-hero { padding: 28px 22px; } }

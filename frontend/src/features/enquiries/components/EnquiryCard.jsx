@@ -28,10 +28,13 @@ function EnquiryCard({ enquiry, person, personLabel, highlighted, children }) {
       <blockquote>{enquiry.message}</blockquote>
 
       {status === 'accepted' && person?.email && (
-        <a className="enq-button"
-          href={`mailto:${person.email}?subject=${encodeURIComponent(`Nestly enquiry: ${title}`)}`}>
-          Reply by email
-        </a>
+        <>
+          <a className="enq-button"
+            href={`mailto:${person.email}?subject=${encodeURIComponent(`Nestly enquiry: ${title}`)}`}>
+            Reply by email
+          </a>
+          <p className="enq-email">Or write to <strong>{person.email}</strong></p>
+        </>
       )}
       {children}
     </article>
