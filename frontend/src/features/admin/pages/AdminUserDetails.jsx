@@ -61,9 +61,10 @@ function AdminUserDetails() {
   }
 
   return (
-    <main>
+    <main className="admin-page admin-details">
       <header>
-        <h1>User Details</h1>
+        <span className="admin-eyebrow">✦ MEMBER PROFILE</span>
+        <h1>Meet <em>{user.name}.</em></h1>
         <p>Detailed information about this Nestly user.</p>
       </header>
 

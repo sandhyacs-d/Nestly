@@ -34,7 +34,8 @@ api.interceptors.response.use(
       error.response?.status === 401 &&
       token &&
       sentToken === `Bearer ${token}` &&
-      error.config.url !== '/auth/login'
+      error.config.url !== '/auth/login' &&
+      error.response.data?.message !== 'Current password is incorrect'
     ) {
       sessionStorage.setItem('nestly_session_expired', 'true')
       window.dispatchEvent(new Event('nestly:session-expired'))

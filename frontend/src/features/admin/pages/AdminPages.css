@@ -1,0 +1,53 @@
+.admin-page {
+  max-width: 1200px; margin: 0 auto; padding: 48px 24px 60px; color: #493B32;
+}
+.admin-page > header {
+  padding: 44px; margin-bottom: 28px; border-radius: 20px;
+  background: linear-gradient(110deg, #FFF6EC, #F2DCDF);
+  box-shadow: 0 12px 30px rgba(73, 59, 50, 0.08);
+}
+.admin-eyebrow { color: #92745B; font-size: 0.72rem; font-weight: 750; letter-spacing: 1.7px; }
+.admin-page h1 {
+  margin: 16px 0 14px; font-family: Georgia, serif; font-size: clamp(2.4rem, 5vw, 3.7rem);
+  font-weight: 500; line-height: 1.08; letter-spacing: -1.8px;
+}
+.admin-page h1 em { color: #A87590; font-weight: 500; }
+.admin-page > header p { margin: 0; color: #806F65; font-size: 0.98rem; line-height: 1.7; }
+.admin-page :is(h2, h3) { margin: 0 0 8px; font-family: Georgia, serif; font-size: 1.45rem; font-weight: 500; }
+.admin-page p { font-size: 0.85rem; line-height: 1.6; overflow-wrap: anywhere; }
+
+.admin-page [role="alert"], .admin-page [role="status"] { padding: 14px 18px; border-radius: 12px; }
+.admin-page [role="alert"] { background: #FFF0ED; color: #A34336; }
+.admin-page [role="status"] { background: #EAF1E6; color: #527047; }
+
+.admin-page > section { margin-bottom: 26px; }
+.admin-page > section:has(article) {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px;
+}
+.admin-page article, .admin-details > section {
+  min-width: 0; padding: 24px; border: 1px solid #EFDFD6; border-radius: 16px;
+  background: #FFFCF8; box-shadow: 0 6px 18px rgba(73, 59, 50, 0.06);
+}
+.admin-page article::before {
+  content: attr(data-initial); display: grid; place-items: center;
+  width: 56px; height: 56px; margin-bottom: 16px; border-radius: 50%;
+  background: linear-gradient(135deg, #F7E5E7, #E9D2D1); color: #92745B; font: 1.5rem Georgia, serif;
+}
+.admin-page article a, .admin-page > a { color: #A87590; font-weight: 700; text-decoration: none; }
+.admin-page article label {
+  display: block; margin: 14px 0 6px; font-size: 0.9rem; font-weight: 650;
+}
+.admin-page select {
+  width: 100%; margin-bottom: 12px; padding: 10px 12px; border: 1px solid #E8D5CC;
+  border-radius: 10px; background: #FFFAF5; color: #493B32; font: inherit; font-size: 0.92rem;
+}
+.admin-page button {
+  padding: 10px 20px; border: 1px solid #92745B; border-radius: 999px;
+  background: transparent; color: #92745B; font-size: 0.9rem; font-weight: 700; cursor: pointer;
+}
+.admin-page button:disabled { opacity: 0.5; cursor: not-allowed; }
+.admin-page nav { display: flex; justify-content: center; align-items: center; gap: 16px; }
+
+@media (max-width: 700px) {
+  .admin-page > header { padding: 30px 24px; }
+}

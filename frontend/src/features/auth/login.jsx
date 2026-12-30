@@ -14,9 +14,10 @@ function Login() {
   })
 
   const [error, setError] = useState(() =>
-    sessionStorage.getItem('nestly_session_expired')
+    sessionStorage.getItem('nestly_login_notice') ||
+    (sessionStorage.getItem('nestly_session_expired')
       ? 'Your session has expired. Please sign in again.'
-      : ''
+      : '')
   )
   const [loading, setLoading] = useState(false)
 

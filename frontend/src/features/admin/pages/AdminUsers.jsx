@@ -7,6 +7,7 @@ import {
   updateUserSuspensionStatus
 } from '../adminService'
 import { useAuth } from '../../../context/AuthContext'
+import './AdminPages.css'
 
 const PAGE_SIZE = 20
 
@@ -178,9 +179,10 @@ function AdminUsers() {
   }
 
   return (
-    <main>
+    <main className="admin-page">
       <header>
-        <h1>User Management</h1>
+        <span className="admin-eyebrow">✦ YOUR NESTLY COMMUNITY</span>
+        <h1>The people behind <em>every nest.</em></h1>
         <p>View and manage registered Nestly users.</p>
       </header>
 
@@ -237,7 +239,7 @@ function AdminUsers() {
               targetUser._id === currentUser?.id
 
             return (
-              <article key={targetUser._id}>
+              <article key={targetUser._id} data-initial={(targetUser.name || 'N').charAt(0).toUpperCase()}>
                 <h3>{targetUser.name}</h3>
 
                 <p>

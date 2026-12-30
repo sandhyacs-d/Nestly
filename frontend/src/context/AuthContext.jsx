@@ -38,6 +38,7 @@ export function AuthProvider({ children }) {
   const login = async (credentials) => {
     const data = await loginUser(credentials)
     sessionStorage.removeItem('nestly_session_expired')
+    sessionStorage.removeItem('nestly_login_notice')
 
     localStorage.setItem('nestly_token', data.token)
     localStorage.setItem('nestly_user', JSON.stringify(data.user))
@@ -60,6 +61,11 @@ export function AuthProvider({ children }) {
     disconnectSocket()
   }
 
+  const updateUser = (nextUser) => {
+  localStorage.setItem('nestly_user', JSON.stringify(nextUser))
+  setUser(nextUser)
+}
+
   useEffect(() => {
     window.addEventListener('nestly:session-expired', logout)
     return () => window.removeEventListener('nestly:session-expired', logout)
@@ -73,6 +79,7 @@ export function AuthProvider({ children }) {
         isAuthenticated: Boolean(token),
         login,
         logout,
+        updateUser
       }}
     >
       {children}

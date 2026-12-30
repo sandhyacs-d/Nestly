@@ -1,0 +1,36 @@
+.account-page { max-width: 760px; margin: 0 auto; padding: 48px 24px 60px; color: #493B32; }
+.account-hero {
+  padding: 40px; margin-bottom: 26px; border-radius: 20px;
+  background: linear-gradient(110deg, #FFF6EC, #F2DCDF);
+}
+.account-eyebrow { color: #92745B; font-size: 0.72rem; font-weight: 750; letter-spacing: 1.7px; }
+.account-hero h1 {
+  margin: 16px 0 12px; font-family: Georgia, serif; font-size: clamp(2.4rem, 5vw, 3.4rem);
+  font-weight: 500; line-height: 1.08; letter-spacing: -1.8px;
+}
+.account-hero h1 em { color: #A87590; font-weight: 500; }
+.account-hero p, .account-card > p { margin: 0; color: #806F65; font-size: 0.9rem; line-height: 1.6; }
+.account-card {
+  display: flex; flex-direction: column; margin-bottom: 22px; padding: 30px;
+  border: 1px solid #EFDFD6; border-radius: 16px; background: #FFFCF8;
+  box-shadow: 0 6px 18px rgba(73, 59, 50, 0.06);
+}
+.account-card h2 { margin: 8px 0; font-family: Georgia, serif; font-size: 1.45rem; font-weight: 500; }
+.account-card label { margin: 18px 0 7px; font-size: 0.9rem; font-weight: 650; }
+.account-card input {
+  box-sizing: border-box; width: 100%; padding: 12px 14px; border: 1px solid #E8D5CC;
+  border-radius: 10px; background: #FFFAF5; color: #493B32; font: inherit; font-size: 0.92rem;
+}
+.account-card input:focus-visible { outline: 2px solid #C092AD; }
+.account-card button {
+  align-self: flex-end; margin-top: 22px; padding: 12px 24px; border: 0; border-radius: 999px;
+  background: #92745B; color: #FFFFFF; font-size: 0.9rem; font-weight: 700; cursor: pointer;
+}
+.account-card button:disabled { opacity: 0.6; cursor: not-allowed; }
+.account-card .account-message { margin-top: 16px; padding: 12px 16px; border-radius: 10px; }
+.account-message.success { background: #EAF1E6; color: #527047; }
+.account-message.error { background: #FFF0ED; color: #A34336; }
+
+@media (max-width: 600px) {
+  .account-hero, .account-card { padding: 24px 20px; }
+}

@@ -141,6 +141,8 @@ function Navbar() {
               )}
             </Link>
 
+            <Link to="/account">Account</Link>
+
             <span className="navbar-welcome">
               Welcome, {user?.name}
             </span>
