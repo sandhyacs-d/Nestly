@@ -28,3 +28,5 @@ export function createAuthLimiter(options = {}) {
 }
 
 export const authLimiter = createAuthLimiter();
+// For password checks: only failed attempts count
+export const loginLimiter = createAuthLimiter({ skipSuccessfulRequests: true });
