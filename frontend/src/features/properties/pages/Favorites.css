@@ -1,0 +1,28 @@
+.fav-page { max-width: 1200px; margin: 0 auto; padding: 48px 24px 60px; color: #493B32; }
+.fav-hero {
+  padding: 44px; margin-bottom: 28px; border-radius: 20px;
+  background: linear-gradient(110deg, #FFF6EC, #F2DCDF);
+}
+.fav-eyebrow { color: #92745B; font-size: 0.72rem; font-weight: 750; letter-spacing: 1.7px; }
+.fav-hero h1 {
+  margin: 16px 0 12px; font-family: Georgia, serif; font-size: clamp(2.3rem, 5vw, 3.5rem);
+  font-weight: 500; line-height: 1.08; letter-spacing: -1.8px;
+}
+.fav-hero h1 em { color: #A87590; font-weight: 500; }
+.fav-hero p { margin: 0; color: #806F65; line-height: 1.7; }
+.fav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 22px; }
+.fav-page h2 { margin: 44px 0 16px; font-family: Georgia, serif; font-size: 1.45rem; font-weight: 500; }
+.fav-unavailable { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.fav-unavailable li {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 16px 20px; border: 1px dashed #E5CFCB; border-radius: 14px;
+}
+.fav-unavailable span { display: block; color: #806F65; font-size: 0.85rem; }
+.fav-unavailable button {
+  padding: 9px 18px; border: 1px solid #92745B; border-radius: 999px;
+  background: transparent; color: #92745B; font: inherit; font-weight: 700; cursor: pointer;
+}
+.fav-error { padding: 14px 18px; border-radius: 12px; background: #FFF0ED; color: #A34336; }
+.fav-empty { padding: 48px 24px; border: 1px dashed #E5CFCB; border-radius: 16px; text-align: center; }
+
+@media (max-width: 600px) { .fav-hero { padding: 28px 22px; } }
