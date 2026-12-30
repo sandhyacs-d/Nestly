@@ -5,7 +5,8 @@ import { useNavigate, Link } from 'react-router-dom'
 import './Login.css'
 
 function Login() {
-  const { login } = useAuth()
+  const { login, reactivate } = useAuth()
+  const [canReactivate, setCanReactivate] = useState(false)
   const navigate = useNavigate()
 
   const [formData, setFormData] = useState({
@@ -25,7 +26,7 @@ function Login() {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
-    })
+    }, setCanReactivate(false))
   }
 
   const handleSubmit = async (e) => {
@@ -48,7 +49,21 @@ function Login() {
     } catch (err) {
       setError(
         err.response?.data?.message || 'Login failed. Please try again.'
-      )
+      ), setCanReactivate(Boolean(err.response?.data?.message?.includes('deactivated')))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleReactivate = async () => {
+    setError('')
+    setLoading(true)
+
+    try {
+      const data = await reactivate(formData)
+      navigate(data.user.role === 'owner' ? '/dashboard' : '/')
+    } catch (err) {
+      setError(err.response?.data?.message || 'Could not reactivate your account.')
     } finally {
       setLoading(false)
     }
@@ -138,6 +153,12 @@ function Login() {
               <p className="login-error" role="alert">
                 {error}
               </p>
+            )}
+
+            {canReactivate && (
+              <button type="button" className="login-reactivate" onClick={handleReactivate} disabled={loading}>
+                Reactivate my account
+              </button>
             )}
 
             <button

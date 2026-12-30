@@ -12,3 +12,8 @@ export const loginUser = async (credentials) => {
 
   return response.data
 }
+
+export const reactivateAccount = async (credentials) => {
+  const response = await api.post('/users/me/reactivate', credentials)
+  return response.data
+}

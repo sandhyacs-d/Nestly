@@ -1,6 +1,6 @@
 
 import { createContext, useContext, useState, useEffect } from 'react'
-import { loginUser } from '../features/auth/authService'
+import { loginUser, reactivateAccount } from '../features/auth/authService'
 import {
   connectSocket,
   disconnectSocket
@@ -35,8 +35,7 @@ export function AuthProvider({ children }) {
     }
   }, [token])
 
-  const login = async (credentials) => {
-    const data = await loginUser(credentials)
+  const startSession = (data) => {
     sessionStorage.removeItem('nestly_session_expired')
     sessionStorage.removeItem('nestly_login_notice')
 
@@ -48,6 +47,10 @@ export function AuthProvider({ children }) {
 
     return data
   }
+
+  const login = async (credentials) => startSession(await loginUser(credentials))
+
+  const reactivate = async (credentials) => startSession(await reactivateAccount(credentials))
 
 
 
@@ -62,9 +65,9 @@ export function AuthProvider({ children }) {
   }
 
   const updateUser = (nextUser) => {
-  localStorage.setItem('nestly_user', JSON.stringify(nextUser))
-  setUser(nextUser)
-}
+    localStorage.setItem('nestly_user', JSON.stringify(nextUser))
+    setUser(nextUser)
+  }
 
   useEffect(() => {
     window.addEventListener('nestly:session-expired', logout)
@@ -79,7 +82,8 @@ export function AuthProvider({ children }) {
         isAuthenticated: Boolean(token),
         login,
         logout,
-        updateUser
+        updateUser,
+        reactivate
       }}
     >
       {children}

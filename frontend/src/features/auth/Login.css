@@ -408,3 +408,8 @@
     padding: 28px 20px;
   }
 }
+
+.login-reactivate {
+  padding: 12px; border: 1px solid #92745B; border-radius: 999px;
+  background: transparent; color: #92745B; font: inherit; font-weight: 700; cursor: pointer;
+}
