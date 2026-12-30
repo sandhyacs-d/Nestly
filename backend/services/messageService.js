@@ -48,5 +48,13 @@ export async function createMessage(conversationId, senderId, content) {
         content: content.trim()
     });
 
+        // Move this conversation to the top of both users' inboxes
+    await Conversation.updateOne(
+        { _id: conversation._id },
+        { $set: { updatedAt: message.createdAt } }
+    );
+    
     return message;
+
+    
 }
