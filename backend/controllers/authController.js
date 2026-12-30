@@ -6,7 +6,7 @@ import { getIO } from "../socket/io.js";
 import { disconnectUserSockets } from "../socket/disconnectUserSocket.js";
 
 export async function registerUser(req, res) {
-    const { name, email, password } = req.body;
+    const { name, email, password, role } = req.body;
 
 
     const existingEmail = await User.findOne({ email });
@@ -21,7 +21,9 @@ export async function registerUser(req, res) {
     await User.create({
         name,
         email,
-        password: hashedPassword
+        password: hashedPassword,
+        // Only owner can be chosen. Everything else, including admin, becomes renter
+        role: role === "owner" ? "owner" : "renter"
     })
 
     return res.status(201).json({

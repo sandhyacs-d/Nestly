@@ -270,3 +270,18 @@ test("rejects access when the user's account is suspended", async () => {
     assert.equal(response.status, 403);
 });
 
+test("allows a user to register as an owner", async () => {
+    const response = await request(app)
+        .post("/api/auth/register")
+        .send({
+            name: "Test Owner",
+            email: "new.owner@example.com",
+            password: "Password123",
+            role: "owner"
+        });
+
+    assert.equal(response.status, 201);
+
+    const user = await User.findOne({ email: "new.owner@example.com" });
+    assert.equal(user.role, "owner");
+});
