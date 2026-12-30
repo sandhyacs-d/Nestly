@@ -414,3 +414,12 @@
     padding: 28px 20px;
   }
 }
+
+.register-roles { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; border: 0; }
+.register-roles legend { margin-bottom: 8px; font-weight: 650; }
+.register-roles label {
+  display: flex; align-items: center; gap: 8px; padding: 10px 16px;
+  border: 1px solid #E5CFCB; border-radius: 999px; cursor: pointer;
+}
+.register-roles label:has(input:checked) { background: #F3DDE3; border-color: #C092AD; }
+.register-roles input { width: auto; margin: 0; accent-color: #A87590; }

@@ -11,6 +11,7 @@ function Register() {
     name: '',
     email: '',
     password: '',
+    renter: '',
   })
 
   const [error, setError] = useState('')
@@ -143,6 +144,20 @@ function Register() {
                 required
               />
             </div>
+
+            <fieldset className="register-roles">
+              <legend>I want to</legend>
+              {[
+                ['renter', 'Find a home or roommate'],
+                ['owner', 'List my property'],
+              ].map(([value, label]) => (
+                <label key={value}>
+                  <input type="radio" name="role" value={value}
+                    checked={formData.role === value} onChange={handleChange} />
+                  {label}
+                </label>
+              ))}
+            </fieldset>
 
             {error && (
               <p className="register-error" role="alert">
