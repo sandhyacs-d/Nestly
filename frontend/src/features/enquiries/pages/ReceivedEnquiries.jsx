@@ -5,7 +5,7 @@ import {
   getReceivedEnquiries,
   updateEnquiryStatus,
 } from '../enquiryService'
-import './ReceivedEnquiries.css'
+import EnquiryCard from '../components/EnquiryCard'
 
 function ReceivedEnquiries() {
   const [searchParams] = useSearchParams()
@@ -61,7 +61,7 @@ function ReceivedEnquiries() {
       setEnquiries((previousEnquiries) =>
         previousEnquiries.map((enquiry) =>
           enquiry._id === enquiryId
-            ? response.data.enquiry
+            ? { ...enquiry, status: response.data.enquiry.status }
             : enquiry
         )
       )
@@ -79,88 +79,41 @@ function ReceivedEnquiries() {
     return <p>Loading received enquiries...</p>
   }
 
-  return (
-    <main className="received-enquiries-page">
-      <header>
-        <h1>Received Enquiries</h1>
-        <p>View and manage enquiries from potential renters.</p>
-      </header>
+ return (
+  <main className="enq-page">
+    <header className="enq-hero">
+      <span className="enq-eyebrow">✦ YOUR NESTLY SPACES</span>
+      <h1>Someone's knocking <em>at your door.</em></h1>
+      <p>Review enquiries from people interested in your properties.</p>
+    </header>
 
-      {error && <p className="error-message">{error}</p>}
+    {error && <p className="enq-error" role="alert">{error}</p>}
 
-      {enquiries.length === 0 ? (
-        <div className="empty-enquiries">
-          <h2>No enquiries yet</h2>
-          <p>Enquiries about your properties will appear here.</p>
-        </div>
-      ) : (
-        <div className="received-enquiries-list">
-          {enquiries.map((enquiry) => (
-            <article
-              id={`enquiry-${enquiry._id}`}
-              className={`enquiry-card ${
-                enquiry._id === enquiryId ? 'highlighted' : ''
-              }`}
-              key={enquiry._id}
-            >
-              <div className="enquiry-card-header">
-                <h2>{enquiry.property?.title || 'Property'}</h2>
-
-                <span className={`enquiry-status ${enquiry.status}`}>
-                  {enquiry.status}
-                </span>
+    {enquiries.length === 0 ? (
+      <p className="enq-empty">No enquiries yet. They'll appear here.</p>
+    ) : (
+      <div className="enq-grid">
+        {enquiries.map((enquiry) => (
+          <EnquiryCard key={enquiry._id} enquiry={enquiry} person={enquiry.renter}
+            personLabel="From" highlighted={enquiry._id === enquiryId}>
+            {enquiry.status === 'pending' && (
+              <div className="enq-actions">
+                <button type="button" className="enq-button" disabled={updatingId === enquiry._id}
+                  onClick={() => handleStatusUpdate(enquiry._id, 'accepted')}>
+                  {updatingId === enquiry._id ? 'Updating...' : 'Accept'}
+                </button>
+                <button type="button" className="enq-button outline" disabled={updatingId === enquiry._id}
+                  onClick={() => handleStatusUpdate(enquiry._id, 'rejected')}>
+                  Reject
+                </button>
               </div>
-
-              <div className="enquiry-renter-details">
-                <p>
-                  <strong>From:</strong>{' '}
-                  {enquiry.renter?.name || 'Unknown renter'}
-                </p>
-
-                <p>
-                  <strong>Email:</strong>{' '}
-                  {enquiry.renter?.email || 'Not available'}
-                </p>
-              </div>
-
-              <div className="enquiry-message">
-                <h3>Message</h3>
-                <p>{enquiry.message}</p>
-              </div>
-
-              {enquiry.status === 'pending' && (
-                <div className="enquiry-actions">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleStatusUpdate(enquiry._id, 'accepted')
-                    }
-                    disabled={updatingId === enquiry._id}
-                  >
-                    {updatingId === enquiry._id
-                      ? 'Updating...'
-                      : 'Accept'}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleStatusUpdate(enquiry._id, 'rejected')
-                    }
-                    disabled={updatingId === enquiry._id}
-                  >
-                    {updatingId === enquiry._id
-                      ? 'Updating...'
-                      : 'Reject'}
-                  </button>
-                </div>
-              )}
-            </article>
-          ))}
-        </div>
-      )}
-    </main>
-  )
+            )}
+          </EnquiryCard>
+        ))}
+      </div>
+    )}
+  </main>
+)
 }
 
 export default ReceivedEnquiries
