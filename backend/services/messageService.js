@@ -4,6 +4,7 @@ import User from "../models/user.js";
 import Conversation from "../models/conversation.js";
 import Message from "../models/message.js";
 import { AppError } from "../errors/appError.js";
+import { getIO } from "../socket/io.js";
 
 export async function createMessage(conversationId, senderId, content) {
     if (!mongoose.isValidObjectId(conversationId)) {
@@ -48,13 +49,24 @@ export async function createMessage(conversationId, senderId, content) {
         content: content.trim()
     });
 
-        // Move this conversation to the top of both users' inboxes
+    // Move this conversation to the top of both users' inboxes
     await Conversation.updateOne(
         { _id: conversation._id },
         { $set: { updatedAt: message.createdAt } }
     );
-    
+
+    // Tell the other person's browser that their inbox changed
+    try {
+        const recipient = conversation.participants.find(
+            (participant) => participant.toString() !== senderId.toString()
+        );
+        getIO().to(`user:${recipient.toString()}`).emit("inbox:updated");
+    } catch (error) {
+        // The message is saved, so a live update failure shouldn't fail the request
+        console.error("Failed to emit inbox update:", error);
+    }
+
     return message;
 
-    
+
 }
