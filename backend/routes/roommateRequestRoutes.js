@@ -6,7 +6,8 @@ import {
     getReceivedRoommateRequests,
     getSentRoommateRequests,
     updateRoommateRequestStatus,
-    cancelRoommateRequest
+    cancelRoommateRequest,
+    getSenderProfile
 } from "../controllers/roommateRequestController.js";
 
 import { authMiddleware } from "../middleware/protect.js";
@@ -92,6 +93,38 @@ router.get("/received", authMiddleware, getReceivedRoommateRequests);
  */
 router.get("/sent", authMiddleware, getSentRoommateRequests);
 
+/**
+ * @swagger
+ * /api/roommate-requests/{requestId}/sender-profile:
+ *   get:
+ *     summary: Get roommate request sender's profile
+ *     description: >
+ *       Allows only the recipient of a pending or accepted roommate request
+ *       to view the sender's active roommate profile.
+ *     tags:
+ *       - Roommate Requests
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: requestId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: MongoDB roommate request ID
+ *     responses:
+ *       200:
+ *         description: Sender's active roommate profile retrieved successfully
+ *       400:
+ *         description: Invalid roommate request ID
+ *       401:
+ *         description: Authentication required
+ *       404:
+ *         description: Roommate request not found or sender has no active roommate profile
+ *       500:
+ *         description: Internal server error
+ */
+router.get("/:requestId/sender-profile", authMiddleware, getSenderProfile);
 /**
  * @swagger
  * /api/roommate-requests/{requestId}/status:

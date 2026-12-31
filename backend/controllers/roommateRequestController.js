@@ -261,3 +261,33 @@ export const cancelRoommateRequest = asyncHandler(async (req, res) => {
         data: { request }
     });
 });
+
+export const getSenderProfile = asyncHandler(async (req, res) => {
+    const { requestId } = req.params;
+
+    if (!mongoose.isValidObjectId(requestId)) {
+        throw new AppError("Invalid request ID", 400);
+    }
+
+    // Matching on recipient means nobody else can use this request
+    const roommateRequest = await RoommateRequest.findOne({
+        _id: requestId,
+        recipient: req.user._id,
+        status: { $in: ["pending", "accepted"] }
+    });
+
+    if (!roommateRequest) {
+        throw new AppError("Roommate request not found", 404);
+    }
+
+    const profile = await RoommateProfile.findOne({
+        user: roommateRequest.sender,
+        isActive: true
+    }).select("-__v");
+
+    if (!profile) {
+        throw new AppError("This person has no active roommate profile", 404);
+    }
+
+    res.status(200).json({ success: true, data: { profile } });
+});

@@ -118,3 +118,18 @@ test("an already processed roommate request cannot be updated again", async () =
     const savedRequest = await RoommateRequest.findById(roommateRequest._id);
     assert.equal(savedRequest.status, "accepted");
 });
+
+test("only the recipient can access the sender profile", async () => {
+    const url = `/api/roommate-requests/${roommateRequest._id}/sender-profile`;
+
+    const outsider = await request(app)
+        .get(url)
+        .set("Authorization", `Bearer ${createToken(anotherRenter)}`);
+    assert.equal(outsider.body.message, "Roommate request not found");
+
+    // The sender has no profile yet, so the recipient gets a different message
+    const allowed = await request(app)
+        .get(url)
+        .set("Authorization", `Bearer ${createToken(recipient)}`);
+    assert.equal(allowed.body.message, "This person has no active roommate profile");
+});
