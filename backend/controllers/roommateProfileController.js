@@ -2,6 +2,7 @@
 import RoommateProfile from "../models/roommateProfile.js";
 import { AppError } from "../errors/appError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { getHiddenUserIds } from "../utils/hiddenUsers.js";
 
 
 function validateLifestyle(lifestyle) {
@@ -167,7 +168,7 @@ export const discoverRoommates = asyncHandler(async (req, res) => {
     const skip = (pageNumber - 1) * limitNumber;
 
     const query = {
-        user: { $ne: req.user._id },
+        user: { $ne: req.user._id, $nin: await getHiddenUserIds() },
         isActive: true
     };
 

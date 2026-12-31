@@ -5,6 +5,7 @@ import mongoose from "mongoose";
 import { AppError } from "../errors/appError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { createNotificationSafely } from "../services/notificationService.js";
+import { isUserHidden } from "../utils/hiddenUsers.js";
 
 
 export const createEnquiry = asyncHandler(async (req, res) => {
@@ -33,6 +34,10 @@ export const createEnquiry = asyncHandler(async (req, res) => {
     const property = await Property.findById(propertyId);
 
     if (!property) {
+        throw new AppError("Property not found", 404);
+    }
+
+    if (await isUserHidden(property.owner)) {
         throw new AppError("Property not found", 404);
     }
 

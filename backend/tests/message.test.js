@@ -130,19 +130,16 @@ test("should broadcast REST-sent messages to the conversation room", async () =>
         .send({ content: "REST broadcast test" });
 
     assert.equal(response.status, 201);
-    assert.equal(emittedEvents.length, 1);
+    assert.equal(emittedEvents.length, 2);
 
-    assert.equal(
-        emittedEvents[0].roomId,
-        conversation._id.toString()
-    );
+    const broadcast = emittedEvents.find((event) => event.eventName === "message:new");
+    assert.equal(broadcast.roomId, conversation._id.toString());
+    assert.equal(broadcast.payload.message._id.toString(), response.body.data.message._id);
 
-    assert.equal(emittedEvents[0].eventName, "message:new");
-
-    assert.equal(
-        emittedEvents[0].payload.message._id.toString(),
-        response.body.data.message._id
-    );
+    // The recipient is also told that their inbox changed
+    const inbox = emittedEvents.find((event) => event.eventName === "inbox:updated");
+    assert.ok(inbox.roomId.startsWith("user:"));
+    assert.notEqual(inbox.roomId, `user:${sender._id}`);
 });
 
 test("should not broadcast a message from a non-participant", async () => {

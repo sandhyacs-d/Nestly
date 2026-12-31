@@ -2,6 +2,7 @@ import Favorite from "../models/favorites.js";
 import Property from "../models/property.js";
 import { AppError } from "../errors/appError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { getHiddenUserIds } from "../utils/hiddenUsers.js";
 
 
 export const addFavorite = asyncHandler(async (req, res) => {
@@ -63,11 +64,16 @@ export const getFavorites = asyncHandler(async (req, res) => {
         user: req.user._id
     }).populate("property");
 
+    const hiddenIds = new Set((await getHiddenUserIds()).map(String));
+    const visible = favorites.filter(
+        (item) => !hiddenIds.has(item.property?.owner?.toString())
+    );
+
     res.status(200).json({
         success: true,
-        results: favorites.length,
+        results: visible.length,
         data: {
-            favorites
+            favorites: visible
         }
     });
 });

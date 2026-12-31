@@ -1,5 +1,6 @@
 import Property from "../models/property.js";
 import { AppError } from "../errors/appError.js";
+import { getHiddenUserIds } from "../utils/hiddenUsers.js";
 
 export async function createProperty(req, res) {
     const {
@@ -76,6 +77,8 @@ export async function getProperties(req, res) {
         }
     }
 
+    filters.owner = { $nin: await getHiddenUserIds() };
+
     const sortOptions = {
         newest: { createdAt: -1 },
         price_asc: { price: 1 },
@@ -107,7 +110,8 @@ export async function getPropertyById(req, res) {
 
     const property = await Property.findOne({
         _id: id,
-        status: "active"
+        status: "active",
+        owner: { $nin: await getHiddenUserIds() }
     });
 
     if (!property) {

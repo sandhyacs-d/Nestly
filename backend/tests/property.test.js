@@ -391,3 +391,14 @@ test("Another owner cannot delete someone else's property", async () => {
     const existingProperty = await Property.findById(property._id);
     assert.ok(existingProperty);
 });
+
+test("hides listings owned by a suspended user", async () => {
+    const listing = await createTestProperty(owner._id);
+    await User.updateOne({ _id: owner._id }, { isSuspended: true });
+
+    const list = await request(app).get("/api/properties");
+    assert.ok(!list.body.properties.some((item) => item._id === listing._id.toString()));
+
+    const details = await request(app).get(`/api/properties/${listing._id}`);
+    assert.equal(details.status, 404);
+});

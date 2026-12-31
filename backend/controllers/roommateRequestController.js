@@ -5,6 +5,7 @@ import RoommateProfile from "../models/roommateProfile.js";
 import { AppError } from "../errors/appError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { createNotificationSafely } from "../services/notificationService.js";
+import { isUserHidden } from "../utils/hiddenUsers.js";
 
 export const createRoommateRequest = asyncHandler(async (req, res) => {
     const { recipientId } = req.params;
@@ -43,7 +44,7 @@ export const createRoommateRequest = asyncHandler(async (req, res) => {
         isActive: true
     });
 
-    if (!recipientProfile) {
+    if (!recipientProfile || await isUserHidden(recipientId)) {
         throw new AppError(
             "Recipient does not have an active roommate profile",
             404
@@ -285,7 +286,7 @@ export const getSenderProfile = asyncHandler(async (req, res) => {
         isActive: true
     }).select("-__v");
 
-    if (!profile) {
+    if (!profile || await isUserHidden(roommateRequest.sender)) {
         throw new AppError("This person has no active roommate profile", 404);
     }
 
