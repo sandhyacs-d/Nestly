@@ -32,3 +32,7 @@ export const sendMessage = async (conversationId, content) => {
   )
   return response.data
 }
+
+export const markConversationRead = async (conversationId) => {
+  await api.patch(`/conversations/${conversationId}/read`)
+}

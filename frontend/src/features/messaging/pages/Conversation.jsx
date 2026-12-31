@@ -1,7 +1,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { getMessages, sendMessage } from '../messagingService'
+import { getMessages, sendMessage, markConversationRead } from '../messagingService'
 import { useAuth } from '../../../context/AuthContext'
 import { subscribeToSocket } from '../../../services/socket'
 import './Conversation.css'
@@ -29,6 +29,11 @@ function Conversation() {
       listRef.current.scrollTop = listRef.current.scrollHeight
     }
   }, [lastMessageId, loading])
+
+  // Mark as read on opening, and whenever a new message arrives
+  useEffect(() => {
+    if (!loading) markConversationRead(conversationId).catch(() => { })
+  }, [conversationId, lastMessageId, loading]) 
 
   useEffect(() => {
     const fetchMessages = async () => {

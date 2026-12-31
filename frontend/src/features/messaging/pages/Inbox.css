@@ -85,3 +85,17 @@
     padding: 18px;
   }
 }
+
+.conversation-list .conversation-item { display: flex; flex-direction: row; align-items: center; gap: 14px; }
+.inbox-avatar {
+  display: grid; place-items: center; flex-shrink: 0; width: 48px; height: 48px; border-radius: 50%;
+  background: linear-gradient(135deg, #C092AD, #92745B); color: #FFFFFF; font: 1.2rem Georgia, serif;
+}
+.inbox-text { flex: 1; min-width: 0; }
+.inbox-text h3 { margin: 0 0 4px; font-family: Georgia, serif; font-weight: 500; }
+.inbox-text p { margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.inbox-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.inbox-badge {
+  min-width: 22px; padding: 2px 6px; border-radius: 999px; box-sizing: border-box;
+  background: #A87590; color: #FFFFFF; font-size: 0.75rem; font-weight: 700; text-align: center;
+}

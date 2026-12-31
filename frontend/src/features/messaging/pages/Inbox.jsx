@@ -64,20 +64,25 @@ function Inbox() {
                 className="conversation-item"
                 key={conversation._id}
               >
-                <h3>
-                  {otherParticipant?.name || 'Unknown user'}
-                </h3>
-
-                <p>
-                  Conversation started with{' '}
-                  {otherParticipant?.name || 'another user'}
-                </p>
-
-                <small>
-                  {new Date(
-                    conversation.updatedAt
-                  ).toLocaleDateString()}
-                </small>
+                <span className="inbox-avatar" aria-hidden="true">
+                  {(otherParticipant?.name || '?').charAt(0).toUpperCase()}
+                </span>
+                <div className="inbox-text">
+                  <h3>{otherParticipant?.name || 'Unknown user'}</h3>
+                  <p>
+                    {conversation.lastMessage
+                      ? `${conversation.lastMessage.sender === user?.id ? 'You: ' : ''}${conversation.lastMessage.content}`
+                      : 'Say hello!'}
+                  </p>
+                </div>
+                <div className="inbox-meta">
+                  <small>{new Date(conversation.lastMessage?.createdAt || conversation.updatedAt).toLocaleDateString()}</small>
+                  {conversation.unreadCount > 0 && (
+                    <span className="inbox-badge" aria-label={`${conversation.unreadCount} unread messages`}>
+                      {conversation.unreadCount}
+                    </span>
+                  )}
+                </div>
               </Link>
             )
           })}
