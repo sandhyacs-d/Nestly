@@ -1,9 +1,10 @@
 
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { sendRoommateRequest } from '../roommateRequestService'
 import './RoommateCard.css'
 
-function RoommateCard({ profile, sentRequest, onRequestSent }) {
+function RoommateCard({ profile, sentRequest, onRequestSent, receivedRequest }) {
   const {
     user,
     bio,
@@ -19,9 +20,9 @@ function RoommateCard({ profile, sentRequest, onRequestSent }) {
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
   const [feedback, setFeedback] = useState('')
-  const [requestStatus, setRequestStatus] = useState(
-    sentRequest?.status || null
-  )
+  // Derived, so it updates when the requests finish loading
+  const [sentNow, setSentNow] = useState(null)
+  const requestStatus = sentNow || sentRequest?.status
 
   const recipientId = user?._id
 
@@ -40,7 +41,7 @@ function RoommateCard({ profile, sentRequest, onRequestSent }) {
 
       const status = newRequest?.status || 'pending'
 
-      setRequestStatus(status)
+      setSentNow(status)
 
       if (newRequest && onRequestSent) {
         onRequestSent(newRequest)
@@ -52,7 +53,7 @@ function RoommateCard({ profile, sentRequest, onRequestSent }) {
     } catch (error) {
       setFeedback(
         error.response?.data?.message ||
-          'Unable to send roommate request. Please try again.'
+        'Unable to send roommate request. Please try again.'
       )
     } finally {
       setLoading(false)
@@ -130,7 +131,11 @@ function RoommateCard({ profile, sentRequest, onRequestSent }) {
       )}
 
       <div className="roommate-request-section">
-        {requestStatus ? (
+        {!requestStatus && receivedRequest ? (
+          <Link className="roommate-request-status" to={`/roommate-requests?requestId=${receivedRequest._id}`}>
+            They've sent you a request ↗
+          </Link>
+        ) : requestStatus ? (
           <p className="roommate-request-status" role="status">
             {getStatusLabel(requestStatus)}
           </p>

@@ -7,6 +7,7 @@ import {
   updateRoommateProfile,
 } from '../RoommateService'
 import './MyRoommateProfile.css'
+import { lifestyleOptions } from '../lifestyleOptions'
 
 const initialFormData = {
   bio: '',
@@ -17,16 +18,6 @@ const initialFormData = {
   lifestyle: [],
   moveInDate: '',
 }
-
-const lifestyleOptions = [
-  'Clean',
-  'Quiet',
-  'Non-smoker',
-  'Social',
-  'Pet-friendly',
-  'Early riser',
-  'Night owl',
-]
 
 function MyRoommateProfile() {
   const [profile, setProfile] = useState(null)

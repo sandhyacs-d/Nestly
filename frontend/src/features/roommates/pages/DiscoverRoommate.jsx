@@ -1,7 +1,8 @@
 
 import { useEffect, useState } from 'react'
 import { discoverRoommates } from '../RoommateService.js'
-import { getSentRoommateRequests } from '../roommateRequestService'
+import { getSentRoommateRequests, getReceivedRoommateRequests } from '../roommateRequestService'
+import { lifestyleOptions } from '../lifestyleOptions'
 import RoommateCard from '../components/RoommateCard.jsx'
 import './DiscoverRoommates.css'
 
@@ -15,6 +16,14 @@ function DiscoverRoommate() {
     totalPages: 1,
     total: 0,
   })
+
+  const [receivedRequests, setReceivedRequests] = useState([])
+
+  useEffect(() => {
+    getReceivedRoommateRequests()
+      .then((data) => setReceivedRequests(data.data?.requests || []))
+      .catch((err) => console.error('Failed to load received requests:', err))
+  }, [])
 
   const [filters, setFilters] = useState({
     location: '',
@@ -53,7 +62,7 @@ function DiscoverRoommate() {
       } catch (err) {
         setError(
           err.response?.data?.message ||
-            'Failed to discover roommate profiles.'
+          'Failed to discover roommate profiles.'
         )
       } finally {
         setLoading(false)
@@ -143,8 +152,9 @@ function DiscoverRoommate() {
   return (
     <main className="discover-roommates-page">
       <header className="discover-roommates-header">
-        <h1>Discover Roommates</h1>
-        <p>Find people who match your location, budget, and lifestyle.</p>
+        <span>✦ FIND YOUR PEOPLE</span>
+        <h1>Good homes start with <em>good company.</em></h1>
+        <p>Find people who match your location, budget and lifestyle.</p>
       </header>
 
       <form className="roommate-filters" onSubmit={handleSearch}>
@@ -188,14 +198,10 @@ function DiscoverRoommate() {
 
         <div className="filter-field">
           <label htmlFor="lifestyle">Lifestyle preference</label>
-          <input
-            id="lifestyle"
-            name="lifestyle"
-            type="text"
-            value={filters.lifestyle}
-            onChange={handleFilterChange}
-            placeholder="e.g. Quiet"
-          />
+          <select id="lifestyle" name="lifestyle" value={filters.lifestyle} onChange={handleFilterChange}>
+            <option value="">Any lifestyle</option>
+            {lifestyleOptions.map((option) => <option key={option}>{option}</option>)}
+          </select>
         </div>
 
         <div className="filter-actions">
@@ -239,6 +245,7 @@ function DiscoverRoommate() {
                   profile={profile}
                   sentRequest={sentRequest}
                   onRequestSent={handleRequestSent}
+                  receivedRequest={receivedRequests.find((request) => request.sender?._id === profile.user?._id)}
                 />
               )
             })}
