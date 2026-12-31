@@ -171,13 +171,54 @@ export async function getConversations(req, res) {
         .populate("roommateRequest", "sender recipient status createdAt")
         .sort({ updatedAt: -1 });
 
+    const userId = req.user._id.toString();
+
+    const summaries = await Promise.all(conversations.map(async (conversation) => {
+        const readAt = conversation.lastReadAt?.get(userId) || new Date(0);
+
+        const [lastMessage, unreadCount] = await Promise.all([
+            Message.findOne({ conversation: conversation._id })
+                .sort({ createdAt: -1 })
+                .select("content sender createdAt"),
+            Message.countDocuments({
+                conversation: conversation._id,
+                sender: { $ne: req.user._id },
+                createdAt: { $gt: readAt }
+            })
+        ]);
+
+        // Don't reveal when the other person last read
+        const { lastReadAt, ...data } = conversation.toObject();
+
+        return { ...data, lastMessage, unreadCount };
+    }));
+
     return res.status(200).json({
         success: true,
-        results: conversations.length,
-        data: { conversations }
+        results: summaries.length,
+        data: { conversations: summaries }
     });
 }
 
+export async function markAsRead(req, res) {
+    const { conversationId } = req.params;
 
+    if (!mongoose.isValidObjectId(conversationId)) {
+        throw new AppError("Invalid conversation ID", 400);
+    }
+
+    const result = await Conversation.updateOne(
+        { _id: conversationId, participants: req.user._id },
+        { $set: { [`lastReadAt.${req.user._id}`]: new Date() } },
+        // Reading must not move the conversation up the inbox
+        { timestamps: false }
+    );
+
+    if (result.matchedCount === 0) {
+        throw new AppError("Conversation not found", 404);
+    }
+
+    return res.status(200).json({ success: true });
+}
 
 

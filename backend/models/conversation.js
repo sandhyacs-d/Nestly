@@ -20,6 +20,13 @@ const conversationSchema = new mongoose.Schema({
             message: "A conversation must have exactly two distinct participants."
         }
     },
+
+        // userId -> when that user last read the conversation
+    lastReadAt: {
+        type: Map,
+        of: Date,
+        default: {}
+    },
 },
     {
         timestamps: true

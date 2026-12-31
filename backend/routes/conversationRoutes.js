@@ -1,6 +1,6 @@
 import express from "express";
 
-import { getMessages, getOrCreateConversation, sendMessage, getConversations } from "../controllers/conversationController.js";
+import { getMessages, getOrCreateConversation, sendMessage, getConversations, markAsRead } from "../controllers/conversationController.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { authMiddleware } from "../middleware/protect.js";
 
@@ -208,6 +208,7 @@ router.post("/:conversationId/messages",authMiddleware,asyncHandler(sendMessage)
  *                           type: integer
  *                         totalPages:
  *                           type: integer
+ * 
  *       400:
  *         description: Invalid conversation ID
  *       401:
@@ -221,5 +222,42 @@ router.post("/:conversationId/messages",authMiddleware,asyncHandler(sendMessage)
  */
 
 router.get("/:conversationId/messages",authMiddleware,asyncHandler(getMessages));
+
+
+/**
+ * @swagger
+ * /api/conversations/{conversationId}/read:
+ *   patch:
+ *     summary: Mark a conversation as read
+ *     description: Updates the authenticated user's last read timestamp for a conversation. Does not change the conversation's inbox order.
+ *     tags: [Conversations]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: conversationId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID of the conversation
+ *     responses:
+ *       200:
+ *         description: Conversation successfully marked as read
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *       400:
+ *         description: Invalid conversation ID
+ *       401:
+ *         description: Unauthorized - authentication required
+ *       404:
+ *         description: Conversation not found
+ */
+router.patch("/:conversationId/read", authMiddleware, asyncHandler(markAsRead));
 
 export default router;
