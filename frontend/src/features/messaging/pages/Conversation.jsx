@@ -1,7 +1,7 @@
 
-import { useEffect, useRef, useState } from 'react'
-import { useParams } from 'react-router-dom'
-import { getMessages, sendMessage, markConversationRead } from '../messagingService'
+import { Fragment, useEffect, useRef, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { getMessages, sendMessage, markConversationRead, getConversations } from '../messagingService'
 import { useAuth } from '../../../context/AuthContext'
 import { subscribeToSocket } from '../../../services/socket'
 import './Conversation.css'
@@ -33,7 +33,7 @@ function Conversation() {
   // Mark as read on opening, and whenever a new message arrives
   useEffect(() => {
     if (!loading) markConversationRead(conversationId).catch(() => { })
-  }, [conversationId, lastMessageId, loading]) 
+  }, [conversationId, lastMessageId, loading])
 
   useEffect(() => {
     const fetchMessages = async () => {
@@ -159,70 +159,83 @@ function Conversation() {
     }
   }
 
+  const [otherName, setOtherName] = useState('')
+
+  useEffect(() => {
+    getConversations()
+      .then((data) => {
+        const current = data.data.conversations.find((item) => item._id === conversationId)
+        const other = current?.participants.find((person) => person._id !== user?.id)
+        setOtherName(other?.name || '')
+      })
+      .catch(() => { })
+  }, [conversationId, user?.id])
+  
   if (loading) {
     return <p>Loading messages...</p>
   }
 
-  return (
+   return (
+    <main className="chat-page">
+      <header className="chat-header">
+        <Link to="/messages" className="chat-back" aria-label="Back to messages">←</Link>
+        <span className="chat-avatar" aria-hidden="true">{(otherName || '?').charAt(0).toUpperCase()}</span>
+        <div>
+          <h1>{otherName || 'Conversation'}</h1>
+          <p role="status">{joined ? 'Your Nestly chat' : 'Connecting...'}</p>
+        </div>
+      </header>
 
-    <div className="conversation-page">
-      <h1>Conversation</h1>
-
-      <div className="message-list" ref={listRef}>
+      <div className="chat-list" ref={listRef}>
         {hasOlder && (
-          <button type="button" className="load-older" onClick={loadOlder} disabled={loadingOlder}>
+          <button type="button" className="chat-older" onClick={loadOlder} disabled={loadingOlder}>
             {loadingOlder ? 'Loading...' : 'Load older messages'}
           </button>
         )}
-        {messages.length === 0 ? (
-          <p>No messages yet. Start the conversation!</p>
-        ) : (
-          messages.map((message) => {
-            const isOwnMessage =
-              message.sender === user?.id ||
-              message.sender?._id === user?.id
 
-            return (
-              <div
-                key={message._id}
-                className={`message ${isOwnMessage ? 'own-message' : 'other-message'
-                  }`}
-              >
+        {messages.length === 0 && <p className="chat-empty">No messages yet. Say hello!</p>}
+
+        {messages.map((message, index) => {
+          const sent = new Date(message.createdAt)
+          const newDay = index === 0 ||
+            sent.toDateString() !== new Date(messages[index - 1].createdAt).toDateString()
+          const own = message.sender === user?.id || message.sender?._id === user?.id
+
+          return (
+            <Fragment key={message._id}>
+              {newDay && (
+                <p className="chat-day">
+                  {sent.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}
+                </p>
+              )}
+              <div className={`chat-bubble ${own ? 'own' : ''}`}>
                 <p>{message.content}</p>
-
-                <small>
-                  {new Date(message.createdAt).toLocaleString()}
-                </small>
+                <time dateTime={message.createdAt}>
+                  {sent.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
+                </time>
               </div>
-            )
-          })
-        )}
+            </Fragment>
+          )
+        })}
       </div>
 
-      {error && <p>{error}</p>}
+      {error && <p className="chat-error" role="alert">{error}</p>}
 
-      {!joined && (
-        <p>Connecting to conversation...</p>
-      )}
-
-      <form onSubmit={handleSendMessage}>
+      <form className="chat-form" onSubmit={handleSendMessage}>
         <input
           type="text"
+          aria-label="Message"
           value={content}
           onChange={(e) => setContent(e.target.value)}
           placeholder="Type a message..."
           maxLength={2000}
-          disabled={!joined || sending}
+          disabled={!joined}
         />
-
-        <button
-          type="submit"
-          disabled={sending || !joined || !content.trim()}
-        >
+        <button type="submit" disabled={sending || !joined || !content.trim()}>
           {sending ? 'Sending...' : 'Send'}
         </button>
       </form>
-    </div>
+    </main>
   )
 }
 
