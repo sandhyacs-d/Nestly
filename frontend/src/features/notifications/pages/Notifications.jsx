@@ -18,6 +18,10 @@ function Notifications() {
   const [error, setError] = useState('')
   const [updatingId, setUpdatingId] = useState(null)
 
+  const [page, setPage] = useState(1)
+  const [hasMore, setHasMore] = useState(false)
+  const [loadingMore, setLoadingMore] = useState(false)
+
   useEffect(() => {
     const fetchNotifications = async () => {
       try {
@@ -26,6 +30,7 @@ function Notifications() {
 
         const data = await getNotifications()
         setNotifications(data.data.notifications)
+        setHasMore(data.pagination.totalPages > 1)
       } catch (err) {
         setError(
           err.response?.data?.message ||
@@ -89,6 +94,25 @@ function Notifications() {
     }
   }
 
+  const loadMore = async () => {
+    try {
+      setLoadingMore(true)
+      setError('')
+      const data = await getNotifications(page + 1)
+
+      setNotifications((current) => {
+        // New arrivals shift the pages, so skip any we already have
+        const ids = new Set(current.map((item) => item._id))
+        return [...current, ...data.data.notifications.filter((item) => !ids.has(item._id))]
+      })
+      setPage(page + 1)
+      setHasMore(page + 1 < data.pagination.totalPages)
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to load older notifications.')
+    } finally {
+      setLoadingMore(false)
+    }
+  }
   const getNotificationPath = (notification) => {
     const enquiryId =
       notification.relatedEnquiry?._id ||
@@ -183,7 +207,7 @@ function Notifications() {
             </div>
 
             <span className="notifications-count">
-              {notifications.length} total
+              {notifications.length} shown
             </span>
           </div>
 
@@ -285,6 +309,12 @@ function Notifications() {
                 )
               })}
             </div>
+          )}
+
+          {hasMore && (
+            <button type="button" className="notifications-more" onClick={loadMore} disabled={loadingMore}>
+              {loadingMore ? 'Loading...' : 'Load older notifications'}
+            </button>
           )}
         </section>
 

@@ -509,3 +509,10 @@
     text-align: center;
   }
 }
+
+.notifications-more {
+  display: block; margin: 22px auto 0; padding: 11px 24px;
+  border: 1px solid #92745B; border-radius: 999px; background: transparent;
+  color: #92745B; font: inherit; font-weight: 700; cursor: pointer;
+}
+.notifications-more:disabled { opacity: 0.6; cursor: not-allowed; }
