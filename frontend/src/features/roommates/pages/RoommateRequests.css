@@ -107,3 +107,14 @@
   .requests-hero { padding: 30px 24px; }
   .hero-circle { display: none; }
 }
+
+.sender-profile { padding: 0 20px 16px; }
+.received-request-card .sender-toggle {
+  width: auto; padding: 0; border: 0; background: none; color: #A87590;
+}
+.sender-profile small { display: block; margin-top: 8px; }
+.sender-profile dl { margin: 12px 0 0; font-size: 0.88rem; overflow-wrap: anywhere; }
+.sender-profile dt {
+  color: #92745B; font-size: 0.68rem; font-weight: 750; letter-spacing: 1.4px; text-transform: uppercase;
+}
+.sender-profile dd { margin: 2px 0 10px; }

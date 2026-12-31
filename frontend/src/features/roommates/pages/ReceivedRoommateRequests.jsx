@@ -7,6 +7,7 @@ import {
 } from '../roommateRequestService'
 import { createConversation } from '../../messaging/messagingService'
 import './RoommateRequests.css'
+import SenderProfile from '../components/SenderProfile'
 
 function ReceivedRoommateRequests() {
   const navigate = useNavigate()
@@ -171,6 +172,10 @@ function ReceivedRoommateRequests() {
                   {new Date(request.createdAt).toLocaleDateString()}
                 </span>
               </div>
+
+              {(request.status === 'pending' || request.status === 'accepted') && (
+                <SenderProfile requestId={request._id} />
+              )}
 
               <div>
                 <p>

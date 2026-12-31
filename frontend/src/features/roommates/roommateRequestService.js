@@ -36,3 +36,8 @@ export const cancelRoommateRequest = async (requestId) => {
 
   return response.data
 }
+
+export const getSenderProfile = async (requestId) => {
+  const response = await api.get(`/roommate-requests/${requestId}/sender-profile`)
+  return response.data
+}
