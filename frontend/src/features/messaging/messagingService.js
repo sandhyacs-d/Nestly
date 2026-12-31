@@ -1,5 +1,6 @@
 
 import api from '../../services/api'
+import { subscribeToSocket } from '../../services/socket'
 
 // Get all conversations for the logged-in user
 export const getConversations = async () => {
@@ -35,4 +36,23 @@ export const sendMessage = async (conversationId, content) => {
 
 export const markConversationRead = async (conversationId) => {
   await api.patch(`/conversations/${conversationId}/read`)
+  window.dispatchEvent(new Event('nestly:inbox-changed'))
+}
+
+// Runs the callback when a message arrives or a chat is read
+export const onInboxChange = (callback) => {
+  let socket = null
+  window.addEventListener('nestly:inbox-changed', callback)
+
+  const unsubscribe = subscribeToSocket((nextSocket) => {
+    socket?.off('inbox:updated', callback)
+    socket = nextSocket
+    socket.on('inbox:updated', callback)
+  })
+
+  return () => {
+    unsubscribe()
+    socket?.off('inbox:updated', callback)
+    window.removeEventListener('nestly:inbox-changed', callback)
+  }
 }

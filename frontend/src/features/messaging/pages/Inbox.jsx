@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../../context/AuthContext'
-import { getConversations } from '../messagingService'
+import { getConversations, onInboxChange } from '../messagingService'
 import './Inbox.css'
 
 function Inbox() {
@@ -33,11 +33,19 @@ function Inbox() {
     fetchConversations()
   }, [])
 
+
+
   const getOtherParticipant = (conversation) => {
     return conversation.participants.find(
       (participant) => participant._id !== user?.id
     )
   }
+
+  useEffect(() => onInboxChange(() => {
+    getConversations()
+      .then((data) => setConversations(data.data.conversations))
+      .catch(() => { })
+  }), [])
 
   if (loading) {
     return <p>Loading conversations...</p>

@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { useNotifications } from '../../context/NotificationContext'
 import './Navbar.css'
-import { useEffect, useRef } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import { getConversations, onInboxChange } from '../../features/messaging/messagingService'
 
 function NestlyLogo() {
   return (
@@ -97,12 +98,44 @@ function RenterMenu() {
 function Navbar() {
   const { user, isAuthenticated, logout } = useAuth()
   const { unreadCount } = useNotifications()
+
+  const [unreadMessages, setUnreadMessages] = useState(0)
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setUnreadMessages(0)
+      return
+    }
+    let latest = 0
+
+    const refresh = () => {
+      const request = ++latest
+      getConversations()
+        .then((data) => {
+          // Ignore older responses that arrive late
+          if (request !== latest) return
+          setUnreadMessages(
+            data.data.conversations.reduce((total, item) => total + item.unreadCount, 0)
+          )
+        })
+        .catch(() => { })
+    }
+
+    refresh()
+    const stop = onInboxChange(refresh)
+
+    return () => {
+      latest++
+      stop()
+    }
+  }, [isAuthenticated, user?.id])
   const navigate = useNavigate()
 
   const handleLogout = () => {
     logout()
     navigate('/')
   }
+
 
   return (
     <nav className="navbar">
@@ -130,6 +163,11 @@ function Navbar() {
           <div className="navbar-user">
             <Link to="/messages" className="messages-link">
               Messages
+              {unreadMessages > 0 && (
+                <span className="notification-badge">
+                  {unreadMessages > 99 ? '99+' : unreadMessages}
+                </span>
+              )}
             </Link>
 
             <Link to="/notifications" className="notification-link">
