@@ -513,7 +513,7 @@ test("should disconnect existing sockets after a password change", async () => {
         .set("Authorization", `Bearer ${senderToken}`)
         .send({
             currentPassword: "test-password",
-            newPassword: "new-test-password"
+            newPassword: "new-test-password1"
         });
 
 

@@ -39,7 +39,7 @@ const router = express.Router();
  *               password:
  *                 type: string
  *                 minLength: 8
- *                 maxLength: 128
+ *                 maxLength: 72
  *                 example: Password123
  *     responses:
  *       201:

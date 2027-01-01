@@ -69,8 +69,8 @@ export function validateRegister(req, res, next) {
         throw new AppError("password cannot be empty", 400);
     }
 
-    if (password.length > 128) {
-        throw new AppError("password must not exceed 128 characters", 400);
+    if (password.length > 72) {
+        throw new AppError("password must not exceed 72 characters", 400);
     }
 
     if (!passwordPattern.test(password)) {

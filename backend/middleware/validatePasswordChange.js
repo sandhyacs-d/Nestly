@@ -42,6 +42,13 @@ export function validatePasswordChange(req, res, next) {
         );
     }
 
+    if (!/[A-Za-z]/.test(newPassword) || !/\d/.test(newPassword)) {
+        throw new AppError(
+            "New password must contain at least one letter and one number",
+            400
+        );
+    }
+
     if (currentPassword === newPassword) {
         throw new AppError(
             "New password must differ from current password",
