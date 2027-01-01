@@ -165,7 +165,7 @@ function Notifications() {
       if (path) {
         navigate(path)
       }
-    } catch (err) {
+    } catch {
       // Do not navigate if marking the notification as read fails.
     }
   }
