@@ -98,6 +98,7 @@ function RenterMenu() {
 function Navbar() {
   const { user, isAuthenticated, logout } = useAuth()
   const { unreadCount } = useNotifications()
+  const [menuOpen, setMenuOpen] = useState(false)
 
   const [unreadMessages, setUnreadMessages] = useState(0)
 
@@ -141,10 +142,24 @@ function Navbar() {
     <nav className="navbar">
       <NestlyLogo />
 
-      <div className="navbar-links">
-        <Link to="/" className="navbar-home-link">
-          Home
-        </Link>
+      <button
+        type="button"
+        className="navbar-toggle"
+        aria-expanded={menuOpen}
+        aria-controls="main-menu"
+        onClick={() => setMenuOpen(!menuOpen)}
+      >
+        {menuOpen ? '✕ Close' : '☰ Menu'}
+        {!menuOpen && unreadMessages + unreadCount > 0 && <span className="navbar-dot" aria-label="Unread items" />}
+      </button>
+
+      <div
+        id="main-menu"
+        className={`navbar-links ${menuOpen ? 'open' : ''}`}
+        onClick={(event) => {
+          if (event.target.closest('a, .navbar-logout')) setMenuOpen(false)
+        }}
+      >
 
         {isAuthenticated && user?.role === 'owner' && (
           <Link to="/dashboard">Dashboard</Link>

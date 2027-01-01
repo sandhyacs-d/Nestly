@@ -1830,5 +1830,10 @@ button {
   }
 }
 
+/* Always show where keyboard focus is. Overrides the outline: none rules */
+:focus-visible {
+  outline: 3px solid #A87590 !important;
+  outline-offset: 2px;
+}
 
 
