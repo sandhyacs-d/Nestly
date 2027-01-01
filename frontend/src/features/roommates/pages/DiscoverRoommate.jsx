@@ -149,6 +149,7 @@ function DiscoverRoommate() {
     }))
   }
 
+
   return (
     <main className="discover-roommates-page">
       <header className="discover-roommates-header">
@@ -245,7 +246,9 @@ function DiscoverRoommate() {
                   profile={profile}
                   sentRequest={sentRequest}
                   onRequestSent={handleRequestSent}
-                  receivedRequest={receivedRequests.find((request) => request.sender?._id === profile.user?._id)}
+                  receivedRequest={receivedRequests.find((request) =>
+                    request.sender?._id === profile.user?._id &&
+                    ['pending', 'accepted'].includes(request.status))}
                 />
               )
             })}

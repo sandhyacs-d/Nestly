@@ -22,7 +22,8 @@ function RoommateCard({ profile, sentRequest, onRequestSent, receivedRequest }) 
   const [feedback, setFeedback] = useState('')
   // Derived, so it updates when the requests finish loading
   const [sentNow, setSentNow] = useState(null)
-  const requestStatus = sentNow || sentRequest?.status
+  const previousStatus = sentRequest?.status === 'cancelled' ? undefined : sentRequest?.status
+  const requestStatus = sentNow || previousStatus
 
   const recipientId = user?._id
 
