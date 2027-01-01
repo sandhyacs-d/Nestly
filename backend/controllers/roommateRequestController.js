@@ -9,7 +9,7 @@ import { isUserHidden } from "../utils/hiddenUsers.js";
 
 export const createRoommateRequest = asyncHandler(async (req, res) => {
     const { recipientId } = req.params;
-    const { message } = req.body;
+    const { message } = req.body || {};
 
     if (req.user.role !== "renter") {
         throw new AppError("Only renters can send roommate requests", 403);
@@ -50,6 +50,23 @@ export const createRoommateRequest = asyncHandler(async (req, res) => {
             404
         );
     }
+
+    const incomingRequest = await RoommateRequest.exists({
+        sender: recipientId,
+        recipient: req.user._id,
+        status: { $in: ["pending", "accepted"] }
+    });
+
+    if (incomingRequest) {
+        throw new AppError("This renter has already sent you a request", 409);
+    }
+
+    // A withdrawn request is removed so that a fresh one can be sent
+    await RoommateRequest.deleteOne({
+        sender: req.user._id,
+        recipient: recipientId,
+        status: "cancelled"
+    });
 
     const existingRequest = await RoommateRequest.findOne({
         sender: req.user._id,

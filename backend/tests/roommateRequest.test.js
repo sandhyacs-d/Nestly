@@ -7,6 +7,7 @@ import request from "supertest";
 import app from "../app.js";
 import User from "../models/user.js";
 import RoommateRequest from "../models/roommateRequest.js";
+import RoommateProfile from "../models/roommateProfile.js";
 
 import {
     connectTestDB,
@@ -132,4 +133,22 @@ test("only the recipient can access the sender profile", async () => {
         .get(url)
         .set("Authorization", `Bearer ${createToken(recipient)}`);
     assert.equal(allowed.body.message, "This person has no active roommate profile");
+});
+
+test("blocks reverse requests but allows resending a withdrawn one", async () => {
+    const details = { preferredLocation: "Itahari", budgetMin: 5000, budgetMax: 10000 };
+    await RoommateProfile.create({ user: sender._id, ...details });
+    await RoommateProfile.create({ user: recipient._id, ...details });
+
+    const reverse = await request(app)
+        .post(`/api/roommate-requests/${sender._id}`)
+        .set("Authorization", `Bearer ${createToken(recipient)}`);
+    assert.equal(reverse.status, 409);
+
+    await RoommateRequest.updateOne({ _id: roommateRequest._id }, { status: "cancelled" });
+
+    const resent = await request(app)
+        .post(`/api/roommate-requests/${recipient._id}`)
+        .set("Authorization", `Bearer ${createToken(sender)}`);
+    assert.equal(resent.status, 201);
 });
