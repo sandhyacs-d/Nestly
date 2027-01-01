@@ -1,0 +1,14 @@
+.not-found {
+  max-width: 720px; margin: 64px auto; padding: 64px 24px; border-radius: 24px; text-align: center;
+  background: linear-gradient(110deg, #FFF6EC, #F2DCDF); color: #493B32;
+}
+.not-found span { color: #92745B; font-size: 0.72rem; font-weight: 750; letter-spacing: 1.7px; }
+.not-found h1 {
+  margin: 16px 0; font-family: Georgia, serif; font-size: clamp(2.3rem, 6vw, 3.5rem);
+  font-weight: 500; line-height: 1.1;
+}
+.not-found h1 em { color: #A87590; font-weight: 500; }
+.not-found a {
+  display: inline-block; margin-top: 12px; padding: 12px 24px; border-radius: 999px;
+  background: #92745B; color: #FFFFFF; font-weight: 700; text-decoration: none;
+}

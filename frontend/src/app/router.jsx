@@ -22,6 +22,7 @@ import ReceivedEnquiries from '../features/enquiries/pages/ReceivedEnquiries'
 import SentEnquiries from '../features/enquiries/pages/SentEnquiries'
 import SentRoommateRequests from '../features/roommates/pages/SentRoommateRequests'
 import AccountSettings from '../features/account/pages/AccountSettings'
+import NotFound from '../components/common/NotFound'
 
 function AppRouter() {
   return (
@@ -194,9 +195,12 @@ function AppRouter() {
       />
 
       <Route path="/account"
-       element={
-       <ProtectedRoute><AccountSettings />
-       </ProtectedRoute>} />
+        element={
+          <ProtectedRoute><AccountSettings />
+          </ProtectedRoute>} />
+
+      <Route path="*" element={<NotFound />} />
+      
     </Routes>
 
   )
