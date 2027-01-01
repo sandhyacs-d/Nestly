@@ -378,3 +378,11 @@
   .navbar .navbar-user { flex-direction: column; align-items: flex-start; gap: 18px; width: 100%; }
   .navbar .navbar-menu-list { position: static; margin-top: 8px; box-shadow: none; }
 }
+
+/* Medium desktop screens: tighten spacing so every link fits */
+@media (min-width: 1001px) and (max-width: 1400px) {
+  .navbar { padding-inline: 24px; gap: 16px; }
+  .navbar .navbar-links { gap: 20px; }
+  .navbar .navbar-user { gap: 16px; }
+  .navbar .navbar-welcome { display: none; }
+}

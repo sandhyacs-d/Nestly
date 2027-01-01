@@ -169,8 +169,8 @@ function Navbar() {
 
         {isAuthenticated && user?.role === 'admin' && (
           <>
-            <Link to="/admin">Admin Dashboard</Link>
-            <Link to="/admin/users">User Management</Link>
+            <Link to="/admin">Dashboard</Link>
+            <Link to="/admin/users">Users</Link>
           </>
         )}
 
