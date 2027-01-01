@@ -6,6 +6,7 @@ import { authMiddleware } from "../middleware/protect.js";
 import { validateProfileUpdate } from "../middleware/validateProfileUpdate.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { validatePasswordChange } from "../middleware/validatePasswordChange.js";
+import { blockDemoAccount } from "../middleware/blockDemoAccount.js";
 
 const router = express.Router();
 
@@ -39,7 +40,7 @@ const router = express.Router();
  *       500:
  *         description: Internal server error
  */
-router.patch("/me",authMiddleware,validateProfileUpdate,asyncHandler(updateMe));
+router.patch("/me",authMiddleware,blockDemoAccount,validateProfileUpdate,asyncHandler(updateMe));
 
 /**
  * @swagger
@@ -81,7 +82,7 @@ router.patch("/me",authMiddleware,validateProfileUpdate,asyncHandler(updateMe));
  *         description: Internal server error
  */
 
-router.patch("/me/password",authMiddleware,validatePasswordChange,asyncHandler(changePassword));
+router.patch("/me/password",authMiddleware,blockDemoAccount,validatePasswordChange,asyncHandler(changePassword));
 
 /**
  * @swagger
@@ -102,7 +103,7 @@ router.patch("/me/password",authMiddleware,validatePasswordChange,asyncHandler(c
  *         description: Internal server error
  */
 
-router.patch("/me/status",authMiddleware,asyncHandler(deactivateMyAccount));
+router.patch("/me/status",authMiddleware,blockDemoAccount,asyncHandler(deactivateMyAccount));
 
 /**
  * @swagger
