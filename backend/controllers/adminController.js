@@ -264,7 +264,7 @@ export const getAdminDashboardStats = async (req, res) => {
             User.countDocuments({ role: "renter" }),
             User.countDocuments({ role: "owner" }),
             User.countDocuments({ role: "admin" }),
-            User.countDocuments({ isActive: true }),
+            User.countDocuments({ isActive: true, isSuspended: { $ne: true } }),
             User.countDocuments({ isActive: false }),
             User.countDocuments({ isSuspended: true }),
 
